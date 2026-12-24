@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✨ Christmas Wonderland Party Quiz ✨</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink-main: #ff70a6;
+      --pink-soft: #ffc2d9;
+      --pink-bg: #fff0f6;
+      --mint: #4ce0b3;
+      --gold: #ffd166;
+      --lavender: #b8a1ff;
+      --berry: #ff477e;
+      --cream: #fffafb;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(circle at top left, #ffe4f0 0%, #fff5f9 35%, #eefaf6 70%, #f3ecff 100%);
+      color: #4a2545;
+      min-height: 100vh;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+
+    /* Snowfall & Confetti Canvases */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Fairy Lights */
+    .fairy-lights {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      height: 26px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(90deg, #ff9ebb, #ffd6e8, #b5f2df, #ffe29a, #d8c8ff, #ff9ebb);
+      border-bottom: 3px solid rgba(255, 255, 255, 0.85);
+      z-index: 30;
+    }
+    .bulb {
+      width: 14px;
+      height: 18px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      margin-top: 4px;
+      position: relative;
+      animation: twinkle 1.6s infinite alternate ease-in-out;
+      box-shadow: 0 0 12px currentColor;
+    }
+    .bulb::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 4px;
+      width: 6px;
+      height: 5px;
+      background: #fff;
+      border-radius: 2px;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.55; transform: scale(0.92); filter: brightness(0.95); }
+      100% { opacity: 1; transform: scale(1.12); filter: brightness(1.3); }
+    }
+
+    /* Glossy 3D Candy Buttons */
+    .btn-candy {
+      font-family: 'Fredoka', sans-serif;
+      border-radius: 9999px;
+      border: 3px solid #ffffff;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .btn-candy:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.02);
+      filter: brightness(1.04);
+    }
+    .btn-candy:active:not(:disabled) {
+      transform: translateY(3px) scale(0.98);
+    }
+    .btn-candy:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-pink {
+      background: linear-gradient(180deg, #ff85b3 0%, #ff477e 100%);
+      color: #fff;
+      box-shadow: 0 6px 0 #c92a5d, 0 10px 20px rgba(255, 71, 126, 0.28);
+    }
+    .btn-pink:active:not(:disabled) { box-shadow: 0 2px 0 #c92a5d; }
+
+    .btn-mint {
+      background: linear-gradient(180deg, #5ce6bc 0%, #24c393 100%);
+      color: #fff;
+      box-shadow: 0 6px 0 #168f6b, 0 10px 20px rgba(36, 195, 147, 0.28);
+    }
+    .btn-mint:active:not(:disabled) { box-shadow: 0 2px 0 #168f6b; }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffe066 0%, #ffba08 100%);
+      color: #5c3300;
+      box-shadow: 0 6px 0 #d48c00, 0 10px 20px rgba(255, 186, 8, 0.28);
+    }
+    .btn-gold:active:not(:disabled) { box-shadow: 0 2px 0 #d48c00; }
+
+    .btn-lavender {
+      background: linear-gradient(180deg, #c7b3ff 0%, #9b72ff 100%);
+      color: #fff;
+      box-shadow: 0 6px 0 #6e44d6, 0 10px 20px rgba(155, 114, 255, 0.28);
+    }
+    .btn-lavender:active:not(:disabled) { box-shadow: 0 2px 0 #6e44d6; }
+
+    .btn-white {
+      background: linear-gradient(180deg, #ffffff 0%, #fff0f6 100%);
+      color: #6b2d5c;
+      border: 3px solid #ffc2d9;
+      box-shadow: 0 5px 0 #f29ec0;
+    }
+    .btn-white:active:not(:disabled) { box-shadow: 0 2px 0 #f29ec0; }
+
+    /* Glossy Card */
+    .card-kawaii {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 4px solid #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 12px 30px rgba(255, 112, 166, 0.16), 0 4px 0 rgba(255, 182, 213, 0.6);
+    }
+
+    /* Answer Buttons */
+    .ans-btn {
+      border-radius: 22px;
+      border: 4px solid #fff;
+      transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .ans-btn:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.015);
+    }
+    .ans-btn:active:not(:disabled) {
+      transform: translateY(2px) scale(0.99);
+    }
+    .ans-a { background: linear-gradient(135deg, #ff85b3, #ff5c93); color: white; box-shadow: 0 6px 0 #d1386b; }
+    .ans-b { background: linear-gradient(135deg, #5ce1b8, #28c796); color: white; box-shadow: 0 6px 0 #189670; }
+    .ans-c { background: linear-gradient(135deg, #ffd166, #ffb703); color: #5c3300; box-shadow: 0 6px 0 #cf8c00; }
+    .ans-d { background: linear-gradient(135deg, #c2a8ff, #9970ff); color: white; box-shadow: 0 6px 0 #6e46d4; }
+
+    .ans-correct {
+      background: linear-gradient(135deg, #38ef7d, #11998e) !important;
+      color: white !important;
+      box-shadow: 0 0 0 6px #fff, 0 0 28px #38ef7d !important;
+      transform: scale(1.03) !important;
+      animation: bouncePop 0.55s ease;
+    }
+    .ans-wrong {
+      background: linear-gradient(135deg, #e2e8f0, #cbd5e1) !important;
+      color: #64748b !important;
+      box-shadow: 0 3px 0 #94a3b8 !important;
+      opacity: 0.65;
+    }
+    .ans-eliminated {
+      opacity: 0.25 !important;
+      pointer-events: none;
+      filter: grayscale(0.9);
+      text-decoration: line-through;
+    }
+
+    @keyframes bouncePop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.08); }
+      70% { transform: scale(0.97); }
+      100% { transform: scale(1.03); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    .animate-wiggle {
+      animation: wiggle 1.4s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { height: 8px; width: 8px; }
+    ::-webkit-scrollbar-track { background: #ffe4f0; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: #ff85b3; border-radius: 10px; }
+
+    /* Gift Box Hover */
+    .gift-box {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+    .gift-box:hover:not(.opened) {
+      transform: translateY(-8px) scale(1.05) rotate(-2deg);
+    }
+
+    /* Sparkle Badge */
+    .kindy-sparkle {
+      background: linear-gradient(90deg, #ff70a6, #ffd166, #5ce1b8, #b8a1ff, #ff70a6);
+      background-size: 300% 100%;
+      animation: rainbowShift 3s linear infinite;
+    }
+    @keyframes rainbowShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+  </style>
+</head>
+<body class="relative">
+  <!-- Background Snow & Foreground Confetti -->
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Twinkling Pastel Fairy Lights -->
+  <div class="fairy-lights" id="fairyLights"></div>
+
+  <!-- Top Navigation & Scoreboard Header -->
+  <header class="relative z-20 px-4 pt-3 pb-2 max-w-[1440px] mx-auto">
+    <div class="card-kawaii px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-400 to-rose-500 flex items-center justify-center text-2xl shadow-md border-2 border-white animate-wiggle">
+          🎄
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-pink-500 via-rose-500 to-purple-500 bg-clip-text text-transparent leading-tight">
+            Christmas Wonderland Party Quiz
+          </h1>
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-pink-500">
+            <span id="headerRoundBadge" class="bg-pink-100 px-2.5 py-0.5 rounded-full">✨ Setup Mode</span>
+            <span id="headerTieAlert" class="hidden bg-amber-100 text-amber-700 px-2.5 py-0.5 rounded-full animate-pulse cursor-pointer" onclick="openTieBreaker()">
+              ⚡ Tie Detected! Click for Tie-Breaker!
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openLeaderboardModal()" id="btnLeaderboard" class="hidden btn-candy btn-white px-3.5 py-2 text-sm">
+          🏆 Scoreboard
+        </button>
+        <button onclick="openTieBreaker()" id="btnTieBreaker" class="hidden btn-candy btn-gold px-3.5 py-2 text-sm">
+          🎡 Tie-Breaker Arena!
+        </button>
+        <button onclick="showPodium()" id="btnPodium" class="hidden btn-candy btn-lavender px-3.5 py-2 text-sm">
+          👑 Grand Finale
+        </button>
+        <button onclick="goToSetup()" id="btnBackSetup" class="hidden btn-candy btn-white px-3 py-2 text-sm" title="Edit Teams">
+          ⚙️ Teams
+        </button>
+        <button onclick="toggleMute()" id="btnMute" class="btn-candy btn-white px-3.5 py-2 text-sm">
+          🔊 Sound ON
+        </button>
+      </div>
+    </div>
+
+    <!-- Horizontal Live Team Strip (Visible during Gameplay) -->
+    <div id="liveScoreStrip" class="hidden mt-2.5 card-kawaii px-3 py-2 overflow-x-auto">
+      <div id="scoreStripContainer" class="flex items-center gap-2.5 min-w-max"></div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="relative z-10 px-4 pb-10 pt-2 max-w-[1440px] mx-auto">
+
+    <!-- ==================== VIEW 1: TEAM SETUP ==================== -->
+    <section id="viewSetup" class="space-y-4">
+      <div class="card-kawaii p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-pink-600 flex items-center gap-2">
+              🎀 Set Up Your Christmas Teams!
+            </h2>
+            <p class="text-sm sm:text-base text-purple-900/75 font-bold mt-1">
+              Type each team's name &amp; captain after they pick their leader! Toggle the ⭐ star for your Kindy Team(s). No timers—pure classroom fun!
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="addTeamRow(false)" class="btn-candy btn-mint px-4 py-2.5 text-sm sm:text-base">
+              ➕ Add Team
+            </button>
+            <button onclick="addTeamRow(true)" class="btn-candy btn-gold px-4 py-2.5 text-sm sm:text-base">
+              ⭐ Add Kindy Team
+            </button>
+            <button onclick="startGame()" class="btn-candy btn-pink px-7 py-3 text-lg sm:text-xl">
+              🚀 START CHRISTMAS PARTY!
+            </button>
+          </div>
+        </div>
+
+        <!-- Team Grid -->
+        <div id="setupTeamsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: TEAM SHUFFLER & CATEGORY PICK ==================== -->
+    <section id="viewHub" class="hidden space-y-5">
+      <!-- Shuffle / Spotlight Banner -->
+      <div class="card-kawaii p-6 text-center relative overflow-hidden">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
+          <!-- Left: Current Turn Spotlight -->
+          <div class="flex-1 flex flex-col items-center">
+            <div id="turnStatusPill" class="inline-flex items-center gap-2 bg-pink-100 text-pink-600 font-extrabold px-4 py-1.5 rounded-full text-sm mb-3">
+              🎲 Round 1 • Random Team Shuffler
+            </div>
+
+            <!-- Slot Machine / Spotlight Box -->
+            <div id="spotlightBox" class="w-full max-w-2xl bg-gradient-to-br from-pink-50 via-white to-purple-50 border-4 border-pink-200 rounded-3xl p-5 shadow-inner flex flex-col sm:flex-row items-center justify-center gap-5">
+              <div id="spotAvatar" class="w-24 h-24 rounded-3xl bg-gradient-to-br from-pink-300 to-rose-400 border-4 border-white shadow-lg flex items-center justify-center text-5xl animate-float">
+                🎁
+              </div>
+              <div class="text-center sm:text-left">
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <h2 id="spotTeamName" class="text-3xl sm:text-4xl font-bold text-pink-600">
+                    Who's Up Next?!
+                  </h2>
+                  <span id="spotKindyBadge" class="hidden kindy-sparkle text-white text-xs font-extrabold px-3 py-1 rounded-full shadow">
+                    ⭐ KINDY STARS
+                  </span>
+                </div>
+                <p id="spotCaptain" class="text-lg sm:text-xl font-extrabold text-purple-700 mt-1">
+                  Click the big Shuffle Button to pick the next team!
+                </p>
+                <div id="spotScoreLine" class="hidden text-sm font-extrabold text-emerald-600 mt-1">
+                  Current Score: <span id="spotScoreVal">0</span> pts
+                </div>
+              </div>
+            </div>
+
+            <!-- Shuffle Controls -->
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <button id="btnShuffleNext" onclick="spinRandomTeam()" class="btn-candy btn-pink px-8 py-3.5 text-xl">
+                🎰 SHUFFLE NEXT TEAM!
+              </button>
+              <button id="btnMysteryCat" onclick="pickRandomCategory()" class="hidden btn-candy btn-gold px-7 py-3.5 text-xl">
+                🎁 MYSTERY SURPRISE QUIZ!
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Remaining in Round Queue -->
+          <div class="w-full lg:w-80 bg-pink-50/80 border-2 border-pink-200 rounded-3xl p-4 text-left">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-pink-600 text-base">📋 Still Up This Round</h3>
+              <span id="queueCountBadge" class="bg-white text-pink-600 font-extrabold text-xs px-2.5 py-1 rounded-full border border-pink-200">0 left</span>
+            </div>
+            <div id="queueList" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Category Cards (Enabled once a team is chosen) -->
+      <div id="categorySection" class="opacity-50 pointer-events-none transition-all duration-300">
+        <div class="text-center mb-3">
+          <h3 class="text-2xl font-bold text-purple-800">✨ Choose a Picture Quiz Category! ✨</h3>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button onclick="startQuestion('world')" class="card-kawaii p-5 text-left hover:scale-[1.03] transition-transform cursor-pointer border-4 border-pink-200 bg-gradient-to-br from-pink-50 to-rose-100/80 group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-5xl group-hover:scale-110 transition-transform">🌍</span>
+              <span id="count-world" class="bg-white/90 text-pink-600 font-extrabold text-xs px-3 py-1 rounded-full shadow-sm">12 left</span>
+            </div>
+            <h4 class="font-display text-2xl font-bold text-pink-600">World Christmas</h4>
+            <p class="text-sm font-bold text-pink-900/75 mt-1">Funny &amp; cool Christmas traditions around the globe!</p>
+          </button>
+
+          <button onclick="startQuestion('food')" class="card-kawaii p-5 text-left hover:scale-[1.03] transition-transform cursor-pointer border-4 border-amber-200 bg-gradient-to-br from-amber-50 to-orange-100/80 group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-5xl group-hover:scale-110 transition-transform">🍰</span>
+              <span id="count-food" class="bg-white/90 text-amber-600 font-extrabold text-xs px-3 py-1 rounded-full shadow-sm">12 left</span>
+            </div>
+            <h4 class="font-display text-2xl font-bold text-amber-600">Christmas Food</h4>
+            <p class="text-sm font-bold text-amber-900/75 mt-1">Yummy cakes, cookies, cocoa &amp; festive treats!</p>
+          </button>
+
+          <button onclick="startQuestion('trees')" class="card-kawaii p-5 text-left hover:scale-[1.03] transition-transform cursor-pointer border-4 border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-100/80 group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-5xl group-hover:scale-110 transition-transform">🎄</span>
+              <span id="count-trees" class="bg-white/90 text-emerald-600 font-extrabold text-xs px-3 py-1 rounded-full shadow-sm">12 left</span>
+            </div>
+            <h4 class="font-display text-2xl font-bold text-emerald-600">Trees &amp; Ornaments</h4>
+            <p class="text-sm font-bold text-emerald-900/75 mt-1">Sparkly baubles, toppers, stockings &amp; wild trees!</p>
+          </button>
+
+          <button onclick="startQuestion('funny')" class="card-kawaii p-5 text-left hover:scale-[1.03] transition-transform cursor-pointer border-4 border-purple-200 bg-gradient-to-br from-purple-50 to-fuchsia-100/80 group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-5xl group-hover:scale-110 transition-transform">🤪</span>
+              <span id="count-funny" class="bg-white/90 text-purple-600 font-extrabold text-xs px-3 py-1 rounded-full shadow-sm">12 left</span>
+            </div>
+            <h4 class="font-display text-2xl font-bold text-purple-600">Funny &amp; Silly</h4>
+            <p class="text-sm font-bold text-purple-900/75 mt-1">Hilarious Santa mishaps &amp; goofy Christmas scenes!</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: PICTURE QUIZ STAGE ==================== -->
+    <section id="viewQuiz" class="hidden">
+      <div class="card-kawaii p-5 sm:p-6">
+        <!-- Top Quiz Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-pink-100">
+          <div class="flex items-center gap-3">
+            <span id="quizTeamAvatar" class="text-4xl bg-pink-100 w-14 h-14 rounded-2xl flex items-center justify-center border-2 border-white shadow">🎅</span>
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="quizTeamName" class="font-display text-xl sm:text-2xl font-bold text-pink-600">Team Name</span>
+                <span id="quizKindyTag" class="hidden kindy-sparkle text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">⭐ KINDY</span>
+              </div>
+              <div id="quizCaptainName" class="text-sm font-bold text-purple-700">Captain: ...</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="quizCategoryPill" class="bg-purple-100 text-purple-700 font-extrabold px-4 py-1.5 rounded-full text-sm">🌍 World Christmas</span>
+            <span id="quizBonusPill" class="hidden bg-gradient-to-r from-amber-300 to-yellow-400 text-amber-950 font-extrabold px-4 py-1.5 rounded-full text-sm shadow animate-bounce">
+              🌟 2X STAR BONUS (+200 pts)!
+            </span>
+            <button id="btnKindyHelper" onclick="useKindyHelper()" class="btn-candy btn-gold px-4 py-2 text-sm">
+              ✨ Kindy Helper (50/50)
+            </button>
+          </div>
+        </div>
+
+        <!-- Party Warm-up Bonus Banner (Optional random fun challenge) -->
+        <div id="partyChallengeBanner" class="hidden mb-4 bg-gradient-to-r from-pink-100 via-amber-100 to-emerald-100 border-2 border-white rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <div class="flex items-center gap-2 font-extrabold text-pink-700 text-sm sm:text-base">
+            <span class="text-2xl">🎉</span>
+            <span id="partyChallengeText">PARTY BONUS: Whole team strikes a Reindeer Pose for +50 extra points!</span>
+          </div>
+          <button id="btnAwardPartyBonus" onclick="awardPartyBonus()" class="btn-candy btn-mint px-4 py-1.5 text-xs sm:text-sm">
+            ✅ We Did It! (+50 pts)
+          </button>
+        </div>
+
+        <!-- Horizontal Split: Big Picture Left, Question & Answers Right -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Custom SVG Picture Frame -->
+          <div class="lg:col-span-6">
+            <div class="relative rounded-3xl border-4 border-pink-200 bg-gradient-to-br from-pink-50 via-white to-sky-50 p-3 shadow-inner overflow-hidden">
+              <div id="quizSvgContainer" class="w-full aspect-[4/3] flex items-center justify-center rounded-2xl overflow-hidden bg-white shadow-sm">
+                <!-- Custom SVG injected here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Question & 4 Big Answer Buttons -->
+          <div class="lg:col-span-6 flex flex-col gap-4">
+            <div class="bg-pink-50/90 border-2 border-pink-200 rounded-3xl p-4 sm:p-5">
+              <h2 id="quizQuestionText" class="text-2xl sm:text-3xl font-bold text-purple-950 leading-snug">
+                Question text goes here?
+              </h2>
+            </div>
+
+            <div id="quizAnswersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- 4 buttons generated by JS -->
+            </div>
+
+            <!-- Result & Fun Fact Panel -->
+            <div id="quizFeedbackBox" class="hidden rounded-3xl p-4 sm:p-5 border-4 border-white shadow-lg">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 id="feedbackTitle" class="text-2xl font-bold">🎉 YAY! CORRECT!</h3>
+                  <p id="feedbackFact" class="text-sm sm:text-base font-bold mt-1 opacity-90"></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <button id="btnCheerBonus" onclick="awardCheerPoints()" class="hidden btn-candy btn-gold px-4 py-2.5 text-sm">
+                    💖 Great Try! (+50 Cheer)
+                  </button>
+                  <button onclick="finishTurn()" class="btn-candy btn-pink px-6 py-3 text-lg">
+                    ➡️ Next Team!
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: TIE-BREAKER ARENA ==================== -->
+    <section id="viewTieBreaker" class="hidden space-y-5">
+      <div class="card-kawaii p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-pink-100">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-pink-600 flex items-center gap-2">
+              🎡 Christmas Tie-Breaker Arena!
+            </h2>
+            <p class="text-sm sm:text-base font-bold text-purple-800/80">
+              Select the tied teams below and battle it out with Rock-Paper-Scissors, the Lucky Wheel, or Mystery Gift Boxes!
+            </p>
+          </div>
+          <button onclick="exitTieBreaker()" class="btn-candy btn-white px-5 py-2.5 text-base">
+            ⬅️ Back to Game
+          </button>
+        </div>
+
+        <!-- Tied Team Selector -->
+        <div class="bg-pink-50/90 border-2 border-pink-200 rounded-3xl p-4 mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="font-display font-bold text-lg text-pink-600">👥 Select Battling Teams (Auto-highlights tied scores!):</span>
+            <button onclick="autoSelectTiedTeams()" class="btn-candy btn-gold px-3.5 py-1.5 text-xs">
+              ⚡ Auto-Pick Highest Tied Teams
+            </button>
+          </div>
+          <div id="tieTeamChips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Mini-Game Tabs -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-5">
+          <button onclick="switchTieGame('rps')" id="tab-rps" class="btn-candy btn-pink px-6 py-3 text-lg">
+            ✊✋✌️ Rock-Paper-Scissors
+          </button>
+          <button onclick="switchTieGame('wheel')" id="tab-wheel" class="btn-candy btn-lavender px-6 py-3 text-lg">
+            🎡 Sparkly Lucky Wheel
+          </button>
+          <button onclick="switchTieGame('gifts')" id="tab-gifts" class="btn-candy btn-mint px-6 py-3 text-lg">
+            🎁 Santa's Mystery Gifts
+          </button>
+        </div>
+
+        <!-- MINI-GAME 1: ROCK PAPER SCISSORS -->
+        <div id="tieGame-rps" class="bg-gradient-to-br from-pink-50 via-white to-purple-50 border-4 border-pink-200 rounded-3xl p-6 text-center">
+          <div class="flex flex-wrap items-center justify-center gap-3 mb-4">
+            <span class="font-bold text-purple-800">Mode:</span>
+            <button onclick="setRpsMode('auto')" id="rpsModeAuto" class="btn-candy btn-pink px-4 py-1.5 text-sm">🤖 Auto-Battle Spin</button>
+            <button onclick="setRpsMode('live')" id="rpsModeLive" class="btn-candy btn-white px-4 py-1.5 text-sm">🙋 Live Captain Mode</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center max-w-4xl mx-auto my-4">
+            <!-- Player 1 -->
+            <div class="bg-white rounded-3xl p-5 border-4 border-pink-200 shadow-md">
+              <div id="rpsP1Name" class="font-display text-xl font-bold text-pink-600 mb-2">Team 1</div>
+              <div id="rpsP1Hand" class="text-7xl sm:text-8xl my-3 transition-transform">✊</div>
+              <div id="rpsP1LiveBtns" class="hidden flex justify-center gap-2 mt-2">
+                <button onclick="pickLiveRps(1,'rock')" class="btn-candy btn-white px-3 py-2 text-xl">✊</button>
+                <button onclick="pickLiveRps(1,'paper')" class="btn-candy btn-white px-3 py-2 text-xl">✋</button>
+                <button onclick="pickLiveRps(1,'scissors')" class="btn-candy btn-white px-3 py-2 text-xl">✌️</button>
+              </div>
+            </div>
+
+            <!-- VS Center -->
+            <div class="flex flex-col items-center justify-center gap-3">
+              <div class="font-display text-4xl font-bold text-amber-500 drop-shadow">VS</div>
+              <button onclick="playRpsBattle()" id="btnRpsShoot" class="btn-candy btn-gold px-7 py-3.5 text-xl">
+                ⚡ SHOOT!
+              </button>
+            </div>
+
+            <!-- Player 2 -->
+            <div class="bg-white rounded-3xl p-5 border-4 border-purple-200 shadow-md">
+              <div id="rpsP2Name" class="font-display text-xl font-bold text-purple-600 mb-2">Team 2</div>
+              <div id="rpsP2Hand" class="text-7xl sm:text-8xl my-3 transition-transform">✊</div>
+              <div id="rpsP2LiveBtns" class="hidden flex justify-center gap-2 mt-2">
+                <button onclick="pickLiveRps(2,'rock')" class="btn-candy btn-white px-3 py-2 text-xl">✊</button>
+                <button onclick="pickLiveRps(2,'paper')" class="btn-candy btn-white px-3 py-2 text-xl">✋</button>
+                <button onclick="pickLiveRps(2,'scissors')" class="btn-candy btn-white px-3 py-2 text-xl">✌️</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="rpsResultBanner" class="hidden mt-4 inline-block bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-display text-2xl font-bold px-8 py-3 rounded-full shadow-lg">
+            🎉 Winner gets +100 Tie-Breaker Points!
+          </div>
+        </div>
+
+        <!-- MINI-GAME 2: SPARKLY LUCKY WHEEL -->
+        <div id="tieGame-wheel" class="hidden bg-gradient-to-br from-purple-50 via-white to-pink-50 border-4 border-purple-200 rounded-3xl p-6">
+          <div class="flex flex-col lg:flex-row items-center justify-center gap-8">
+            <div class="relative flex items-center justify-center">
+              <!-- Pointer -->
+              <div class="absolute -top-4 left-1/2 -translate-x-1/2 z-10 text-4xl drop-shadow-md">🔻</div>
+              <canvas id="wheelCanvas" width="380" height="380" class="max-w-full h-auto rounded-full shadow-xl border-8 border-white"></canvas>
+            </div>
+            <div class="text-center lg:text-left max-w-md space-y-4">
+              <div class="inline-block bg-purple-100 text-purple-700 font-extrabold px-4 py-1.5 rounded-full text-sm">
+                🎡 Spin to Break the Tie!
+              </div>
+              <h3 id="wheelCurrentTeam" class="font-display text-3xl font-bold text-pink-600">Select a team above!</h3>
+              <p class="font-bold text-purple-900/75">
+                Each tied team takes a turn spinning the Sparkly Christmas Wheel to win bonus points!
+              </p>
+              <button id="btnSpinWheel" onclick="spinLuckyWheel()" class="btn-candy btn-pink px-8 py-4 text-2xl w-full sm:w-auto">
+                ✨ SPIN THE WHEEL!
+              </button>
+              <div id="wheelResultText" class="hidden bg-amber-100 border-2 border-amber-300 text-amber-900 font-display text-xl font-bold p-4 rounded-2xl"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MINI-GAME 3: MYSTERY GIFT BOXES -->
+        <div id="tieGame-gifts" class="hidden bg-gradient-to-br from-emerald-50 via-white to-pink-50 border-4 border-emerald-200 rounded-3xl p-6 text-center">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 max-w-3xl mx-auto">
+            <h3 id="giftTurnLabel" class="font-display text-2xl font-bold text-emerald-700">🎁 Pick a Mystery Gift Box!</h3>
+            <button onclick="resetMysteryGifts()" class="btn-candy btn-white px-4 py-2 text-sm">🔄 Refill 6 Gifts</button>
+          </div>
+          <div id="mysteryGiftsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-3xl mx-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: GRAND FINALE PODIUM ==================== -->
+    <section id="viewPodium" class="hidden space-y-6">
+      <div class="card-kawaii p-6 sm:p-8 text-center relative overflow-hidden">
+        <div class="inline-block bg-gradient-to-r from-pink-500 via-amber-400 to-purple-500 text-white font-display font-bold px-6 py-2 rounded-full text-lg shadow-md mb-3">
+          ✨ GRAND CHRISTMAS FINALE ✨
+        </div>
+        <h2 class="text-4xl sm:text-5xl font-bold text-pink-600 mb-6">
+          👑 Congratulations Champions! 👑
+        </h2>
+
+        <!-- Top 3 Podium -->
+        <div id="podiumStage" class="flex flex-col md:flex-row items-end justify-center gap-4 max-w-4xl mx-auto mb-8 pt-6">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Special Kindy Celebration -->
+        <div id="kindyFinaleBox" class="hidden max-w-2xl mx-auto mb-8 kindy-sparkle p-1 rounded-3xl shadow-lg">
+          <div class="bg-white/95 rounded-[22px] p-5">
+            <h3 class="font-display text-2xl font-bold text-pink-600 mb-2">⭐ Cutest Christmas Stars Award! ⭐</h3>
+            <div id="kindyFinaleList" class="flex flex-wrap justify-center gap-3"></div>
+          </div>
+        </div>
+
+        <!-- Full Class Standings -->
+        <div class="max-w-4xl mx-auto bg-pink-50/80 border-2 border-pink-200 rounded-3xl p-5 mb-6">
+          <h3 class="font-display text-xl font-bold text-purple-800 mb-3">🎄 Full Classroom Leaderboard</h3>
+          <div id="podiumFullList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <button onclick="openTieBreaker()" class="btn-candy btn-gold px-6 py-3 text-lg">
+            🎡 Break a Tie!
+          </button>
+          <button onclick="playAgainSameTeams()" class="btn-candy btn-pink px-7 py-3.5 text-xl">
+            🔄 Play Again (Keep Teams)
+          </button>
+          <button onclick="goToSetup()" class="btn-candy btn-white px-6 py-3 text-lg">
+            ⚙️ Edit Teams
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== LEADERBOARD & SCORE ADJUST MODAL ==================== -->
+  <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-purple-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-kawaii w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b-2 border-pink-100 flex items-center justify-between bg-pink-50/70">
+        <h3 class="font-display text-2xl font-bold text-pink-600">🏆 Classroom Scoreboard &amp; Quick Adjust</h3>
+        <button onclick="closeLeaderboardModal()" class="btn-candy btn-white px-4 py-1.5 text-sm">✖ Close</button>
+      </div>
+      <div id="leaderboardModalBody" class="p-5 overflow-y-auto space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+  <script>
+    /* =========================================================================
+       1. SOUND EFFECTS ENGINE (WEB AUDIO API - NO EXTERNAL AUDIO FILES)
+       ========================================================================= */
+    let audioCtx = null;
+    let isMuted = false;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.14, delay = 0) {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration + 0.02);
+      } catch (e) {}
+    }
+
+    const SFX = {
+      click() { playTone(660, 0.08, 'triangle', 0.12); },
+      tick() { playTone(920, 0.04, 'sine', 0.09); },
+      jingle() {
+        const notes = [659, 659, 659, 659, 659, 659, 659, 784, 523, 587, 659];
+        const times = [0, 0.14, 0.28, 0.5, 0.64, 0.78, 1.0, 1.14, 1.28, 1.42, 1.56];
+        notes.forEach((n, i) => playTone(n, 0.13, 'triangle', 0.11, times[i]));
+      },
+      correct() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 0.22, 'triangle', 0.16, i * 0.09));
+      },
+      wrong() {
+        playTone(330, 0.18, 'sawtooth', 0.08, 0);
+        playTone(260, 0.28, 'sawtooth', 0.08, 0.15);
+      },
+      fanfare() {
+        const seq = [[523,0],[659,0.12],[784,0.24],[1046,0.38],[784,0.52],[1046,0.65]];
+        seq.forEach(([f, t]) => playTone(f, 0.28, 'triangle', 0.15, t));
+      },
+      pop() {
+        playTone(420, 0.07, 'sine', 0.14, 0);
+        playTone(840, 0.12, 'triangle', 0.14, 0.06);
+      }
+    };
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('btnMute').textContent = isMuted ? '🔇 Sound OFF' : '🔊 Sound ON';
+      if (!isMuted) SFX.click();
+    }
+
+    /* =========================================================================
+       2. SNOWFALL, FAIRY LIGHTS & CONFETTI ANIMATIONS
+       ========================================================================= */
+    function initFairyLights() {
+      const container = document.getElementById('fairyLights');
+      const colors = ['#ff5c93', '#ffd166', '#4ce0b3', '#b8a1ff', '#ff85b3', '#64dfdf'];
+      container.innerHTML = '';
+      for (let i = 0; i < 28; i++) {
+        const b = document.createElement('div');
+        b.className = 'bulb';
+        b.style.color = colors[i % colors.length];
+        b.style.backgroundColor = colors[i % colors.length];
+        b.style.animationDelay = `${(i * 0.17) % 1.6}s`;
+        container.appendChild(b);
+      }
+    }
+
+    // Gentle Snowfall Canvas
+    const snowCanvas = document.getElementById('snowCanvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let snowflakes = [];
+
+    function resizeCanvases() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      snowflakes = Array.from({ length: 55 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 3.5 + 1.5,
+        vy: Math.random() * 1.1 + 0.4,
+        vx: Math.random() * 0.6 - 0.3,
+        alpha: Math.random() * 0.6 + 0.35
+      }));
+    }
+
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowflakes.forEach(s => {
+        s.y += s.vy;
+        s.x += s.vx + Math.sin(s.y * 0.015) * 0.35;
+        if (s.y > snowCanvas.height) { s.y = -5; s.x = Math.random() * snowCanvas.width; }
+        if (s.x > snowCanvas.width) s.x = 0;
+        if (s.x < 0) s.x = snowCanvas.width;
+        snowCtx.beginPath();
+        snowCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        snowCtx.fill();
+      });
+      requestAnimationFrame(animateSnow);
+    }
+
+    // Confetti Cannon
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+
+    function launchConfetti(count = 95) {
+      const colors = ['#ff70a6', '#ffd166', '#5ce1b8', '#b8a1ff', '#ff477e', '#ffffff', '#72efdd'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.35,
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 0.85) * 16,
+          size: Math.random() * 9 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 14,
+          life: 110 + Math.random() * 40
+        });
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles = confettiParticles.filter(p => p.life > 0);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.32;
+        p.rot += p.vrot;
+        p.life--;
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rot * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        confettiCtx.restore();
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+
+    /* =========================================================================
+       3. CUSTOM SVG ILLUSTRATION GENERATOR (48 RICH KAWAII SCENES)
+       ========================================================================= */
+    function svgWrap(bg1, bg2, content) {
+      return `<svg viewBox="0 0 400 300" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="100%" stop-color="${bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="300" rx="20" fill="url(#bgGrad)"/>
+        <circle cx="45" cy="40" r="5" fill="#fff" opacity="0.7"/>
+        <circle cx="355" cy="52" r="6" fill="#fff" opacity="0.7"/>
+        <circle cx="320" cy="28" r="3" fill="#fff" opacity="0.8"/>
+        <circle cx="85" cy="24" r="3.5" fill="#fff" opacity="0.7"/>
+        ${content}
+      </svg>`;
+    }
+
+    function kawaiiFace(cx, cy, scale = 1, happy = true) {
+      return `<g transform="translate(${cx},${cy}) scale(${scale})">
+        <circle cx="-12" cy="0" r="4.2" fill="#3d1e36"/>
+        <circle cx="12" cy="0" r="4.2" fill="#3d1e36"/>
+        <circle cx="-13.5" cy="-1.5" r="1.4" fill="#fff"/>
+        <circle cx="10.5" cy="-1.5" r="1.4" fill="#fff"/>
+        <ellipse cx="-19" cy="5" rx="5" ry="3" fill="#ff85b3" opacity="0.65"/>
+        <ellipse cx="19" cy="5" rx="5" ry="3" fill="#ff85b3" opacity="0.65"/>
+        ${happy
+          ? `<path d="M-6 5 Q0 12 6 5" fill="none" stroke="#3d1e36" stroke-width="2.6" stroke-linecap="round"/>`
+          : `<circle cx="0" cy="7" r="4" fill="#ff477e" stroke="#3d1e36" stroke-width="2"/>`
+        }
+      </g>`;
+    }
+
+    const ART = {
+      // --- WORLD CHRISTMAS (12) ---
+      japanKfc: () => svgWrap('#ffe3ec', '#fff5d6', `
+        <rect x="40" y="220" width="320" height="60" rx="14" fill="#ffd6e8"/>
+        <!-- Bucket -->
+        <polygon points="105,120 195,120 182,235 118,235" fill="#ff477e" stroke="#fff" stroke-width="4"/>
+        <rect x="112" y="150" width="76" height="28" fill="#fff"/>
+        <text x="150" y="170" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="16" fill="#ff477e">PARTY!</text>
+        <!-- Drumsticks -->
+        <ellipse cx="132" cy="112" rx="18" ry="14" fill="#d97706" transform="rotate(-20 132 112)"/>
+        <ellipse cx="165" cy="110" rx="18" ry="14" fill="#b45309" transform="rotate(15 165 110)"/>
+        <!-- Strawberry Shortcake -->
+        <rect x="225" y="160" width="110" height="72" rx="12" fill="#fff" stroke="#ffc2d9" stroke-width="3"/>
+        <rect x="225" y="192" width="110" height="14" fill="#ff85b3"/>
+        <circle cx="252" cy="152" r="13" fill="#ff3b6b"/>
+        <circle cx="280" cy="148" r="15" fill="#ff3b6b"/>
+        <circle cx="308" cy="152" r="13" fill="#ff3b6b"/>
+        <path d="M275 133 L280 125 L285 133 Z" fill="#4ce0b3"/>
+        ${kawaiiFace(280, 212, 0.85)}
+      `),
+      ausSurfSanta: () => svgWrap('#90e0ef', '#fefae0', `
+        <circle cx="330" cy="58" r="34" fill="#ffd166"/>
+        <path d="M0 205 Q100 180 200 205 T400 205 L400 300 L0 300 Z" fill="#00b4d8"/>
+        <path d="M0 230 Q100 210 200 230 T400 230 L400 300 L0 300 Z" fill="#48cae4"/>
+        <!-- Surfboard -->
+        <ellipse cx="200" cy="218" rx="95" ry="18" fill="#ff70a6" stroke="#fff" stroke-width="4" transform="rotate(-8 200 218)"/>
+        <!-- Santa -->
+        <rect x="172" y="140" width="56" height="58" rx="22" fill="#ff477e"/>
+        <rect x="172" y="182" width="56" height="18" rx="6" fill="#ffd166"/>
+        <circle cx="200" cy="112" r="28" fill="#ffe0bd"/>
+        <path d="M172 115 Q200 152 228 115 Z" fill="#fff"/>
+        <!-- Sunglasses -->
+        <rect x="180" y="102" width="17" height="11" rx="4" fill="#2b2d42"/>
+        <rect x="203" y="102" width="17" height="11" rx="4" fill="#2b2d42"/>
+        <path d="M175 95 L200 55 L228 95 Z" fill="#ff477e"/>
+        <circle cx="200" cy="52" r="9" fill="#fff"/>
+      `),
+      germanyPickle: () => svgWrap('#e0fbfc', '#ffe5ec', `
+        <polygon points="200,25 90,255 310,255" fill="#2ec4b6" stroke="#fff" stroke-width="5"/>
+        <polygon points="200,65 115,205 285,205" fill="#38d9a9"/>
+        <circle cx="155" cy="185" r="14" fill="#ff70a6" stroke="#fff" stroke-width="3"/>
+        <circle cx="245" cy="210" r="14" fill="#ffd166" stroke="#fff" stroke-width="3"/>
+        <circle cx="220" cy="120" r="12" fill="#b8a1ff" stroke="#fff" stroke-width="3"/>
+        <!-- Giant Cute Pickle Ornament -->
+        <g transform="translate(195,165) rotate(-14)">
+          <rect x="-20" y="-42" width="40" height="84" rx="20" fill="#52b788" stroke="#fff" stroke-width="4"/>
+          <circle cx="-8" cy="-22" r="3" fill="#2d6a4f"/>
+          <circle cx="10" cy="18" r="3.5" fill="#2d6a4f"/>
+          <circle cx="-10" cy="24" r="3" fill="#2d6a4f"/>
+          ${kawaiiFace(0, 0, 0.75)}
+        </g>
+        <text x="200" y="285" text-anchor="middle" font-family="Fredoka" font-size="18" fill="#ff477e">🔍 Spot the Hidden Ornament!</text>
+      `),
+      swedenGoat: () => svgWrap('#dbeafe', '#fce7f3', `
+        <rect x="0" y="235" width="400" height="65" fill="#fff"/>
+        <!-- Giant Straw Goat -->
+        <rect x="135" y="135" width="130" height="65" rx="24" fill="#f4c430" stroke="#d97706" stroke-width="4"/>
+        <rect x="148" y="195" width="18" height="48" rx="8" fill="#e6b422" stroke="#d97706" stroke-width="3"/>
+        <rect x="234" y="195" width="18" height="48" rx="8" fill="#e6b422" stroke="#d97706" stroke-width="3"/>
+        <circle cx="275" cy="118" r="30" fill="#f4c430" stroke="#d97706" stroke-width="4"/>
+        <!-- Horns -->
+        <path d="M265 92 Q245 50 220 68" fill="none" stroke="#d97706" stroke-width="9" stroke-linecap="round"/>
+        <path d="M282 92 Q270 46 242 58" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"/>
+        <!-- Red Ribbons -->
+        <rect x="180" y="135" width="18" height="65" fill="#ff477e"/>
+        <circle cx="189" cy="135" r="10" fill="#ff477e"/>
+        <rect x="148" y="212" width="18" height="10" fill="#ff477e"/>
+        <rect x="234" y="212" width="18" height="10" fill="#ff477e"/>
+        ${kawaiiFace(278, 120, 0.8)}
+      `),
+      venezuelaSkate: () => svgWrap('#fce7f3', '#e0f2fe', `
+        <rect x="0" y="230" width="400" height="70" fill="#cbd5e1"/>
+        <line x1="20" y1="265" x2="380" y2="265" stroke="#fff" stroke-width="6" stroke-dasharray="28 18"/>
+        <!-- Kawaii Roller Skate -->
+        <path d="M135 80 L215 80 L215 155 Q275 155 280 205 L130 205 Z" fill="#ff70a6" stroke="#fff" stroke-width="5"/>
+        <rect x="130" y="205" width="150" height="14" rx="7" fill="#ffd166"/>
+        <circle cx="155" cy="230" r="18" fill="#4ce0b3" stroke="#fff" stroke-width="4"/>
+        <circle cx="255" cy="230" r="18" fill="#4ce0b3" stroke="#fff" stroke-width="4"/>
+        <circle cx="155" cy="230" r="6" fill="#fff"/>
+        <circle cx="255" cy="230" r="6" fill="#fff"/>
+        <!-- Santa Hat on Skate -->
+        <path d="M135 80 L175 35 L215 80 Z" fill="#ff477e"/>
+        <circle cx="175" cy="34" r="10" fill="#fff"/>
+        ${kawaiiFace(185, 165, 0.85)}
+      `),
+      norwayBroom: () => svgWrap('#ede9fe', '#ffe4e6', `
+        <!-- Closet / Hiding Brooms -->
+        <rect x="105" y="45" width="190" height="225" rx="22" fill="#fff" stroke="#c8b6ff" stroke-width="6"/>
+        <g transform="translate(175,160) rotate(-12)">
+          <rect x="-6" y="-95" width="12" height="145" rx="6" fill="#d97706"/>
+          <polygon points="-28,45 28,45 40,95 -40,95" fill="#ffd166" stroke="#f59e0b" stroke-width="3"/>
+          <rect x="-26" y="45" width="52" height="12" fill="#ff70a6"/>
+          ${kawaiiFace(0, 72, 0.7)}
+        </g>
+        <g transform="translate(230,165) rotate(14)">
+          <rect x="-6" y="-95" width="12" height="145" rx="6" fill="#b45309"/>
+          <polygon points="-25,45 25,45 35,90 -35,90" fill="#fcd34d" stroke="#f59e0b" stroke-width="3"/>
+          <rect x="-24" y="45" width="48" height="10" fill="#4ce0b3"/>
+        </g>
+        <text x="200" y="34" text-anchor="middle" font-family="Fredoka" font-size="20" fill="#7c3aed">🤫 Shhh! Hide them tonight!</text>
+      `),
+      italyBefana: () => svgWrap('#312e81', '#831843', `
+        <circle cx="320" cy="65" r="34" fill="#fef08a"/>
+        <!-- Flying Broomstick -->
+        <line x1="75" y1="205" x2="310" y2="155" stroke="#d97706" stroke-width="10" stroke-linecap="round"/>
+        <polygon points="75,205 35,190 42,235" fill="#ffd166"/>
+        <!-- Cute La Befana -->
+        <ellipse cx="195" cy="165" rx="34" ry="28" fill="#9d4edd"/>
+        <circle cx="205" cy="118" r="24" fill="#ffe0bd"/>
+        <path d="M175 106 L205 60 L238 106 Z" fill="#ff477e"/>
+        <ellipse cx="205" cy="106" rx="36" ry="8" fill="#ff70a6"/>
+        <!-- Gift Bag -->
+        <circle cx="145" cy="155" r="26" fill="#4ce0b3" stroke="#fff" stroke-width="3"/>
+        <text x="145" y="162" text-anchor="middle" font-size="22">🍬</text>
+        ${kawaiiFace(208, 120, 0.7)}
+      `),
+      mexicoPinata: () => svgWrap('#fff1f2', '#fef3c7', `
+        <line x1="200" y1="0" x2="200" y2="75" stroke="#f59e0b" stroke-width="5"/>
+        <!-- 7-Point Star Pinata -->
+        <polygon points="200,55 225,115 290,100 248,150 285,205 220,192 200,255 180,192 115,205 152,150 110,100 175,115" fill="#ff70a6" stroke="#fff" stroke-width="5"/>
+        <circle cx="200" cy="150" r="42" fill="#ffd166" stroke="#fff" stroke-width="4"/>
+        <circle cx="200" cy="150" r="28" fill="#4ce0b3"/>
+        ${kawaiiFace(200, 150, 0.85)}
+        <!-- Falling Candies -->
+        <circle cx="115" cy="250" r="10" fill="#ff477e"/>
+        <circle cx="285" cy="245" r="10" fill="#b8a1ff"/>
+        <circle cx="150" cy="272" r="8" fill="#4ce0b3"/>
+        <circle cx="250" cy="270" r="9" fill="#ffd166"/>
+      `),
+      ukraineSpider: () => svgWrap('#e0e7ff', '#fce7f3', `
+        <!-- Sparkly Web -->
+        <g stroke="#fff" stroke-width="3" opacity="0.9">
+          <line x1="200" y1="20" x2="200" y2="280"/>
+          <line x1="70" y1="150" x2="330" y2="150"/>
+          <line x1="105" y1="55" x2="295" y2="245"/>
+          <line x1="295" y1="55" x2="105" y2="245"/>
+          <circle cx="200" cy="150" r="45" fill="none"/>
+          <circle cx="200" cy="150" r="85" fill="none"/>
+          <circle cx="200" cy="150" r="120" fill="none"/>
+        </g>
+        <!-- Cute Sparkly Spider -->
+        <circle cx="200" cy="150" r="32" fill="#ffd166" stroke="#fff" stroke-width="4"/>
+        <path d="M168 140 Q140 120 132 145 M168 155 Q138 155 130 175 M232 140 Q260 120 268 145 M232 155 Q262 155 270 175" stroke="#ff70a6" stroke-width="6" fill="none" stroke-linecap="round"/>
+        ${kawaiiFace(200, 150, 0.85)}
+      `),
+      philippinesParol: () => svgWrap('#1e1b4b', '#701a75', `
+        <!-- Glowing Parol Star Lantern -->
+        <circle cx="200" cy="135" r="95" fill="#ffd166" opacity="0.22"/>
+        <polygon points="200,35 228,105 305,105 242,150 265,222 200,178 135,222 158,150 95,105 172,105" fill="#ff70a6" stroke="#ffd166" stroke-width="6"/>
+        <polygon points="200,68 218,115 268,115 228,144 242,190 200,162 158,190 172,144 132,115 182,115" fill="#ffd166"/>
+        <!-- Tassels -->
+        <path d="M145 220 L130 275 L160 275 Z" fill="#4ce0b3"/>
+        <path d="M255 220 L240 275 L270 275 Z" fill="#b8a1ff"/>
+        ${kawaiiFace(200, 136, 0.8)}
+      `),
+      finlandLapland: () => svgWrap('#bae6fd', '#f5d0fe', `
+        <!-- Aurora -->
+        <path d="M0 70 Q120 20 220 75 T400 50 L400 110 Q250 130 150 95 T0 120 Z" fill="#4ce0b3" opacity="0.45"/>
+        <rect x="0" y="210" width="400" height="90" fill="#fff"/>
+        <!-- Cozy Log Cabin -->
+        <rect x="125" y="135" width="150" height="95" rx="10" fill="#d97706" stroke="#fff" stroke-width="4"/>
+        <polygon points="105,140 200,75 295,140" fill="#ff477e" stroke="#fff" stroke-width="5"/>
+        <rect x="180" y="175" width="40" height="55" rx="6" fill="#ffd166"/>
+        <rect x="140" y="155" width="28" height="28" rx="6" fill="#fef08a"/>
+        <rect x="232" y="155" width="28" height="28" rx="6" fill="#fef08a"/>
+        <text x="200" y="275" text-anchor="middle" font-family="Fredoka" font-size="19" fill="#7c3aed">❄️ Santa's Official Hometown! ❄️</text>
+      `),
+      ukCracker: () => svgWrap('#ffe4e6', '#e0f2fe', `
+        <!-- Giant Christmas Cracker -->
+        <g transform="translate(200,155) rotate(-10)">
+          <polygon points="-135,-38 -85,-14 -85,14 -135,38" fill="#ff70a6" stroke="#fff" stroke-width="4"/>
+          <polygon points="135,-38 85,-14 85,14 135,38" fill="#ff70a6" stroke="#fff" stroke-width="4"/>
+          <rect x="-85" y="-34" width="170" height="68" rx="12" fill="#4ce0b3" stroke="#fff" stroke-width="4"/>
+          <rect x="-90" y="-22" width="14" height="44" rx="5" fill="#ffd166"/>
+          <rect x="76" y="-22" width="14" height="44" rx="5" fill="#ffd166"/>
+          ${kawaiiFace(0, 0, 0.9)}
+        </g>
+        <!-- Paper Crown -->
+        <polygon points="155,70 175,35 200,60 225,35 245,70" fill="#ffd166" stroke="#fff" stroke-width="3"/>
+      `),
+
+      // --- CHRISTMAS FOOD (12) ---
+      shortcake: () => svgWrap('#fff0f6', '#ffe3ec', `
+        <ellipse cx="200" cy="240" rx="120" ry="22" fill="#ffc2d9"/>
+        <rect x="115" y="125" width="170" height="105" rx="18" fill="#fff" stroke="#ffb3d1" stroke-width="4"/>
+        <rect x="115" y="172" width="170" height="20" fill="#ff85b3"/>
+        <circle cx="150" cy="115" r="20" fill="#ff3b6b"/>
+        <circle cx="200" cy="108" r="24" fill="#ff3b6b"/>
+        <circle cx="250" cy="115" r="20" fill="#ff3b6b"/>
+        <path d="M192 84 L200 72 L208 84 Z" fill="#4ce0b3"/>
+        ${kawaiiFace(200, 205, 0.9)}
+      `),
+      friedChicken: () => svgWrap('#fef3c7', '#ffe4e6', `
+        <ellipse cx="200" cy="242" rx="115" ry="20" fill="#fde68a"/>
+        <g transform="translate(155,155) rotate(-22)">
+          <rect x="-12" y="25" width="24" height="50" rx="10" fill="#fff"/>
+          <circle cx="-10" cy="72" r="10" fill="#fff"/>
+          <circle cx="10" cy="72" r="10" fill="#fff"/>
+          <ellipse cx="0" cy="-10" rx="42" ry="52" fill="#d97706" stroke="#fff" stroke-width="4"/>
+          ${kawaiiFace(0, -10, 0.8)}
+        </g>
+        <g transform="translate(245,155) rotate(22)">
+          <rect x="-12" y="25" width="24" height="50" rx="10" fill="#fff"/>
+          <ellipse cx="0" cy="-10" rx="42" ry="52" fill="#b45309" stroke="#fff" stroke-width="4"/>
+          ${kawaiiFace(0, -10, 0.8)}
+        </g>
+      `),
+      yuleLog: () => svgWrap('#fce7f3', '#ede9fe', `
+        <ellipse cx="200" cy="230" rx="130" ry="24" fill="#e9d5ff"/>
+        <!-- Chocolate Log -->
+        <rect x="85" y="125" width="205" height="95" rx="45" fill="#7c3f1d" stroke="#fff" stroke-width="4"/>
+        <ellipse cx="280" cy="172" rx="28" ry="46" fill="#d4a373" stroke="#7c3f1d" stroke-width="5"/>
+        <ellipse cx="280" cy="172" rx="14" ry="24" fill="none" stroke="#7c3f1d" stroke-width="3"/>
+        <!-- Frosting Snow & Holly -->
+        <path d="M100 128 Q140 155 180 128 T265 128" fill="#fff"/>
+        <circle cx="170" cy="118" r="10" fill="#ff477e"/>
+        <circle cx="188" cy="118" r="10" fill="#ff477e"/>
+        <ellipse cx="155" cy="115" rx="14" ry="7" fill="#4ce0b3" transform="rotate(-25 155 115)"/>
+        ${kawaiiFace(175, 178, 0.9)}
+      `),
+      gingerbreadMan: () => svgWrap('#ffe4e6', '#fef3c7', `
+        <g fill="#c67d3b" stroke="#fff" stroke-width="5">
+          <circle cx="200" cy="95" r="42"/>
+          <rect x="155" y="130" width="90" height="82" rx="26"/>
+          <rect x="105" y="140" width="60" height="28" rx="14"/>
+          <rect x="235" y="140" width="60" height="28" rx="14"/>
+          <rect x="158" y="198" width="32" height="58" rx="16"/>
+          <rect x="210" y="198" width="32" height="58" rx="16"/>
+        </g>
+        <!-- Gumdrop Buttons & Bowtie -->
+        <circle cx="200" cy="162" r="9" fill="#ff477e"/>
+        <circle cx="200" cy="190" r="9" fill="#4ce0b3"/>
+        <polygon points="180,136 200,146 180,156" fill="#ff70a6"/>
+        <polygon points="220,136 200,146 220,156" fill="#ff70a6"/>
+        ${kawaiiFace(200, 96, 0.95)}
+      `),
+      gingerbreadHouse: () => svgWrap('#e0f2fe', '#ffe4e6', `
+        <rect x="105" y="135" width="190" height="125" rx="14" fill="#c67d3b" stroke="#fff" stroke-width="5"/>
+        <polygon points="85,140 200,50 315,140" fill="#ff70a6" stroke="#fff" stroke-width="7"/>
+        <rect x="172" y="180" width="56" height="80" rx="28" fill="#ffd166" stroke="#fff" stroke-width="4"/>
+        <circle cx="140" cy="175" r="16" fill="#4ce0b3" stroke="#fff" stroke-width="4"/>
+        <circle cx="260" cy="175" r="16" fill="#b8a1ff" stroke="#fff" stroke-width="4"/>
+        <!-- Gumdrops on Roof -->
+        <circle cx="150" cy="95" r="10" fill="#ffd166"/>
+        <circle cx="200" cy="65" r="12" fill="#4ce0b3"/>
+        <circle cx="250" cy="95" r="10" fill="#b8a1ff"/>
+      `),
+      candyCane: () => svgWrap('#fce7f3', '#dcfce7', `
+        <path d="M165 255 L165 105 A45 45 0 0 1 255 105 L255 130" fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round"/>
+        <path d="M165 255 L165 105 A45 45 0 0 1 255 105 L255 130" fill="none" stroke="#ff477e" stroke-width="38" stroke-dasharray="22 22" stroke-linecap="butt"/>
+        <!-- Cute Bow -->
+        <circle cx="165" cy="165" r="16" fill="#4ce0b3" stroke="#fff" stroke-width="3"/>
+        <ellipse cx="142" cy="165" rx="18" ry="12" fill="#4ce0b3" stroke="#fff" stroke-width="3"/>
+        <ellipse cx="188" cy="165" rx="18" ry="12" fill="#4ce0b3" stroke="#fff" stroke-width="3"/>
+      `),
+      christmasPudding: () => svgWrap('#ede9fe', '#ffe4e6', `
+        <ellipse cx="200" cy="240" rx="115" ry="20" fill="#ffd166"/>
+        <path d="M105 235 A95 95 0 0 1 295 235 Z" fill="#6b3e26" stroke="#fff" stroke-width="4"/>
+        <path d="M125 162 Q155 190 185 162 T245 162 T275 162 A80 80 0 0 0 125 162 Z" fill="#fff"/>
+        <!-- Flame -->
+        <path d="M200 72 Q225 108 200 132 Q175 108 200 72 Z" fill="#ff9f1c"/>
+        <path d="M200 92 Q214 112 200 126 Q186 112 200 92 Z" fill="#fef08a"/>
+        ${kawaiiFace(200, 205, 0.9)}
+      `),
+      panettone: () => svgWrap('#fef3c7', '#fce7f3', `
+        <rect x="130" y="145" width="140" height="105" rx="14" fill="#d97706" stroke="#fff" stroke-width="4"/>
+        <path d="M128 150 A72 62 0 0 1 272 150 Z" fill="#f59e0b" stroke="#fff" stroke-width="4"/>
+        <rect x="130" y="185" width="140" height="65" rx="10" fill="#ff70a6" opacity="0.85"/>
+        <!-- Candied Fruit Dots -->
+        <circle cx="165" cy="120" r="7" fill="#ff477e"/>
+        <circle cx="205" cy="108" r="7" fill="#4ce0b3"/>
+        <circle cx="235" cy="126" r="7" fill="#ffd166"/>
+        ${kawaiiFace(200, 215, 0.85)}
+      `),
+      hotCocoa: () => svgWrap('#e0f2fe', '#fce7f3', `
+        <!-- Steam -->
+        <path d="M165 68 Q155 48 168 32" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        <path d="M200 60 Q190 40 203 24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        <path d="M235 68 Q225 48 238 32" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        <!-- Handle -->
+        <path d="M275 135 A35 35 0 0 1 275 215" fill="none" stroke="#ff70a6" stroke-width="18" stroke-linecap="round"/>
+        <!-- Mug -->
+        <rect x="120" y="110" width="160" height="145" rx="28" fill="#ff70a6" stroke="#fff" stroke-width="5"/>
+        <ellipse cx="200" cy="115" rx="74" ry="18" fill="#7c3f1d"/>
+        <!-- Marshmallows -->
+        <rect x="155" y="92" width="32" height="26" rx="8" fill="#fff"/>
+        <rect x="195" y="88" width="34" height="28" rx="8" fill="#fff"/>
+        ${kawaiiFace(200, 185, 1.0)}
+      `),
+      roastTurkey: () => svgWrap('#fef3c7', '#ffedd5', `
+        <ellipse cx="200" cy="230" rx="135" ry="26" fill="#4ce0b3" stroke="#fff" stroke-width="4"/>
+        <ellipse cx="200" cy="175" rx="90" ry="56" fill="#c26d27" stroke="#fff" stroke-width="4"/>
+        <ellipse cx="130" cy="145" rx="26" ry="18" fill="#a85517" transform="rotate(-30 130 145)"/>
+        <rect x="92" y="122" width="22" height="14" rx="5" fill="#fff" transform="rotate(-30 92 122)"/>
+        <ellipse cx="270" cy="145" rx="26" ry="18" fill="#a85517" transform="rotate(30 270 145)"/>
+        <rect x="285" y="122" width="22" height="14" rx="5" fill="#fff" transform="rotate(30 285 122)"/>
+        ${kawaiiFace(200, 178, 0.9)}
+      `),
+      sugarCookies: () => svgWrap('#fce7f3', '#e0f2fe', `
+        <polygon points="200,45 228,118 308,118 244,164 268,238 200,192 132,238 156,164 92,118 172,118" fill="#ffd166" stroke="#fff" stroke-width="8"/>
+        <circle cx="170" cy="135" r="6" fill="#ff477e"/>
+        <circle cx="230" cy="135" r="6" fill="#4ce0b3"/>
+        <circle cx="200" cy="95" r="6" fill="#b8a1ff"/>
+        <circle cx="200" cy="182" r="6" fill="#ff70a6"/>
+        ${kawaiiFace(200, 152, 0.85)}
+      `),
+      stollen: () => svgWrap('#e0f2fe', '#ede9fe', `
+        <ellipse cx="200" cy="235" rx="135" ry="22" fill="#ffc2d9"/>
+        <path d="M80 225 Q85 110 200 110 Q315 110 320 225 Z" fill="#fff" stroke="#e2e8f0" stroke-width="5"/>
+        <path d="M95 220 Q105 145 200 145 Q295 145 305 220 Z" fill="#d4a373" opacity="0.28"/>
+        <text x="200" y="92" text-anchor="middle" font-family="Fredoka" font-size="20" fill="#7c3aed">❄️ Snowy Powdered Sugar Bread! ❄️</text>
+        ${kawaiiFace(200, 185, 0.95)}
+      `),
+
+      // --- TREES & ORNAMENTS (12) ---
+      starTopper: () => svgWrap('#1e1b4b', '#4c1d95', `
+        <polygon points="200,135 120,295 280,295" fill="#2ec4b6"/>
+        <circle cx="200" cy="95" r="65" fill="#ffd166" opacity="0.25"/>
+        <polygon points="200,25 220,78 278,78 230,112 248,165 200,132 152,165 170,112 122,78 180,78" fill="#ffd166" stroke="#fff" stroke-width="5"/>
+        ${kawaiiFace(200, 102, 0.8)}
+      `),
+      pinkBaubles: () => svgWrap('#fff0f6', '#ede9fe', `
+        <line x1="145" y1="0" x2="145" y2="90" stroke="#ffd166" stroke-width="4"/>
+        <line x1="255" y1="0" x2="255" y2="115" stroke="#ffd166" stroke-width="4"/>
+        <rect x="130" y="85" width="30" height="18" rx="4" fill="#ffd166"/>
+        <circle cx="145" cy="155" r="56" fill="#ff70a6" stroke="#fff" stroke-width="5"/>
+        ${kawaiiFace(145, 155, 0.85)}
+        <rect x="240" y="110" width="30" height="18" rx="4" fill="#ffd166"/>
+        <circle cx="255" cy="175" r="52" fill="#4ce0b3" stroke="#fff" stroke-width="5"/>
+        ${kawaiiFace(255, 175, 0.8)}
+      `),
+      tinsel: () => svgWrap('#fce7f3', '#fef3c7', `
+        <polygon points="200,25 85,275 315,275" fill="#2ec4b6" stroke="#fff" stroke-width="5"/>
+        <path d="M145 125 Q200 155 255 125" fill="none" stroke="#ffd166" stroke-width="18" stroke-dasharray="6 6" stroke-linecap="round"/>
+        <path d="M115 190 Q200 228 285 190" fill="none" stroke="#ff70a6" stroke-width="18" stroke-dasharray="6 6" stroke-linecap="round"/>
+        <path d="M95 250 Q200 285 305 250" fill="none" stroke="#b8a1ff" stroke-width="18" stroke-dasharray="6 6" stroke-linecap="round"/>
+      `),
+      nutcracker: () => svgWrap('#ffe4e6', '#e0f2fe', `
+        <!-- Tall Hat -->
+        <rect x="160" y="30" width="80" height="62" rx="10" fill="#2b2d42" stroke="#ffd166" stroke-width="4"/>
+        <!-- Face -->
+        <rect x="165" y="92" width="70" height="58" rx="14" fill="#ffe0bd"/>
+        <path d="M170 132 Q200 120 230 132" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <!-- Uniform -->
+        <rect x="155" y="150" width="90" height="85" rx="14" fill="#ff477e" stroke="#ffd166" stroke-width="4"/>
+        <line x1="175" y1="175" x2="225" y2="175" stroke="#ffd166" stroke-width="6"/>
+        <line x1="175" y1="200" x2="225" y2="200" stroke="#ffd166" stroke-width="6"/>
+        <rect x="168" y="235" width="24" height="40" rx="6" fill="#2b2d42"/>
+        <rect x="208" y="235" width="24" height="40" rx="6" fill="#2b2d42"/>
+        ${kawaiiFace(200, 114, 0.75)}
+      `),
+      fairyLightsArt: () => svgWrap('#1e1b4b', '#3b0764', `
+        <path d="M20 90 Q110 175 200 110 T380 120" fill="none" stroke="#fff" stroke-width="5"/>
+        <circle cx="95" cy="145" r="24" fill="#ff70a6" stroke="#fff" stroke-width="4"/>
+        <circle cx="170" cy="128" r="24" fill="#ffd166" stroke="#fff" stroke-width="4"/>
+        <circle cx="245" cy="122" r="24" fill="#4ce0b3" stroke="#fff" stroke-width="4"/>
+        <circle cx="320" cy="140" r="24" fill="#b8a1ff" stroke="#fff" stroke-width="4"/>
+        ${kawaiiFace(170, 128, 0.55)}
+        ${kawaiiFace(245, 122, 0.55)}
+      `),
+      hangingCandy: () => svgWrap('#dcfce7', '#ffe4e6', `
+        <path d="M30 80 Q200 130 370 70" fill="none" stroke="#2ec4b6" stroke-width="26" stroke-linecap="round"/>
+        <g transform="translate(200,175) rotate(12)">
+          <path d="M-15 80 L-15 -30 A35 35 0 0 1 55 -30 L55 -10" fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round"/>
+          <path d="M-15 80 L-15 -30 A35 35 0 0 1 55 -30 L55 -10" fill="none" stroke="#ff477e" stroke-width="28" stroke-dasharray="16 16"/>
+        </g>
+      `),
+      snowmanOrnament: () => svgWrap('#dbeafe', '#fce7f3', `
+        <line x1="200" y1="0" x2="200" y2="55" stroke="#ffd166" stroke-width="5"/>
+        <circle cx="200" cy="205" r="56" fill="#fff" stroke="#bae6fd" stroke-width="4"/>
+        <circle cx="200" cy="122" r="42" fill="#fff" stroke="#bae6fd" stroke-width="4"/>
+        <rect x="165" y="152" width="70" height="16" rx="8" fill="#ff70a6"/>
+        <polygon points="200,122 232,128 200,134" fill="#fb923c"/>
+        <rect x="172" y="55" width="56" height="34" rx="8" fill="#b8a1ff"/>
+        <rect x="160" y="82" width="80" height="10" rx="5" fill="#9b72ff"/>
+        ${kawaiiFace(196, 118, 0.8)}
+      `),
+      upsideDownTree: () => svgWrap('#f3e8ff', '#ffe4e6', `
+        <rect x="0" y="0" width="400" height="24" fill="#ffd166"/>
+        <!-- Tree hanging upside down from ceiling! -->
+        <polygon points="200,265 95,24 305,24" fill="#2ec4b6" stroke="#fff" stroke-width="5"/>
+        <circle cx="155" cy="85" r="14" fill="#ff70a6"/>
+        <circle cx="245" cy="95" r="14" fill="#ffd166"/>
+        <circle cx="200" cy="165" r="15" fill="#b8a1ff"/>
+        <text x="200" y="290" text-anchor="middle" font-family="Fredoka" font-size="20" fill="#ff477e">🙃 Wait... Why is it Upside-Down?!</text>
+      `),
+      ribbonBows: () => svgWrap('#ffe4e6', '#fff1f2', `
+        <polygon points="165,165 130,260 175,240" fill="#ff477e"/>
+        <polygon points="235,165 270,260 225,240" fill="#ff477e"/>
+        <ellipse cx="135" cy="135" rx="62" ry="42" fill="#ff70a6" stroke="#fff" stroke-width="5" transform="rotate(-15 135 135)"/>
+        <ellipse cx="265" cy="135" rx="62" ry="42" fill="#ff70a6" stroke="#fff" stroke-width="5" transform="rotate(15 265 135)"/>
+        <circle cx="200" cy="145" r="32" fill="#ff477e" stroke="#fff" stroke-width="5"/>
+        ${kawaiiFace(200, 145, 0.75)}
+      `),
+      pinecone: () => svgWrap('#fef3c7', '#dcfce7', `
+        <ellipse cx="200" cy="160" rx="65" ry="85" fill="#92400e" stroke="#fff" stroke-width="5"/>
+        <path d="M155 120 Q200 145 245 120 M145 160 Q200 185 255 160 M155 200 Q200 225 245 200" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+        ${kawaiiFace(200, 155, 0.85)}
+      `),
+      wreath: () => svgWrap('#fce7f3', '#dcfce7', `
+        <circle cx="200" cy="150" r="85" fill="none" stroke="#2ec4b6" stroke-width="44"/>
+        <circle cx="200" cy="150" r="85" fill="none" stroke="#4ce0b3" stroke-width="26" stroke-dasharray="18 14"/>
+        <circle cx="130" cy="115" r="10" fill="#ff477e"/>
+        <circle cx="270" cy="115" r="10" fill="#ff477e"/>
+        <circle cx="135" cy="195" r="10" fill="#ffd166"/>
+        <circle cx="265" cy="195" r="10" fill="#ffd166"/>
+        <!-- Top Bow -->
+        <ellipse cx="172" cy="68" rx="26" ry="16" fill="#ff477e"/>
+        <ellipse cx="228" cy="68" rx="26" ry="16" fill="#ff477e"/>
+        <circle cx="200" cy="68" r="14" fill="#ff70a6"/>
+      `),
+      stocking: () => svgWrap('#ffe4e6', '#ede9fe', `
+        <rect x="150" y="65" width="95" height="120" rx="18" fill="#ff477e" stroke="#fff" stroke-width="5"/>
+        <ellipse cx="225" cy="215" rx="68" ry="42" fill="#ff477e" stroke="#fff" stroke-width="5"/>
+        <rect x="142" y="55" width="112" height="36" rx="14" fill="#fff"/>
+        <text x="195" y="145" text-anchor="middle" font-size="38">🎁</text>
+        ${kawaiiFace(225, 215, 0.75)}
+      `),
+
+      // --- FUNNY & SILLY CHRISTMAS (12) ---
+      santaChimney: () => svgWrap('#dbeafe', '#ffe4e6', `
+        <!-- Brick Chimney -->
+        <rect x="125" y="155" width="150" height="135" rx="10" fill="#f43f5e" stroke="#fff" stroke-width="5"/>
+        <rect x="115" y="145" width="170" height="24" rx="8" fill="#fff"/>
+        <!-- Santa Boots Sticking Up! -->
+        <rect x="155" y="75" width="34" height="75" rx="14" fill="#ff477e" transform="rotate(-12 172 110)"/>
+        <rect x="210" y="75" width="34" height="75" rx="14" fill="#ff477e" transform="rotate(12 227 110)"/>
+        <ellipse cx="155" cy="68" rx="24" ry="14" fill="#2b2d42"/>
+        <ellipse cx="245" cy="68" rx="24" ry="14" fill="#2b2d42"/>
+        <text x="200" y="42" text-anchor="middle" font-family="Fredoka" font-size="22" fill="#ff477e">💨 HEEEELP! Too many cookies!</text>
+      `),
+      rudolphNose: () => svgWrap('#1e1b4b', '#312e81', `
+        <!-- Antlers -->
+        <path d="M160 110 L135 55 M146 78 L120 72" stroke="#d97706" stroke-width="10" stroke-linecap="round"/>
+        <path d="M240 110 L265 55 M254 78 L280 72" stroke="#d97706" stroke-width="10" stroke-linecap="round"/>
+        <!-- Reindeer Head -->
+        <circle cx="200" cy="165" r="72" fill="#c67d3b" stroke="#fff" stroke-width="5"/>
+        <circle cx="172" cy="145" r="8" fill="#2b2d42"/>
+        <circle cx="228" cy="145" r="8" fill="#2b2d42"/>
+        <!-- SUPER GLOWING RED NOSE -->
+        <circle cx="200" cy="182" r="55" fill="#ff2a5f" opacity="0.35"/>
+        <circle cx="200" cy="182" r="28" fill="#ff2a5f" stroke="#fff" stroke-width="4"/>
+      `),
+      elfWrapsCat: () => svgWrap('#fce7f3', '#dcfce7', `
+        <!-- Wrapped Gift Box with Cat Head & Tail -->
+        <rect x="130" y="135" width="140" height="115" rx="18" fill="#ff70a6" stroke="#fff" stroke-width="5"/>
+        <rect x="186" y="135" width="28" height="115" fill="#ffd166"/>
+        <rect x="130" y="180" width="140" height="24" fill="#ffd166"/>
+        <!-- Surprised Cat Head -->
+        <polygon points="155,115 170,70 192,105" fill="#fb923c"/>
+        <polygon points="245,115 230,70 208,105" fill="#fb923c"/>
+        <circle cx="200" cy="118" r="38" fill="#fb923c" stroke="#fff" stroke-width="4"/>
+        ${kawaiiFace(200, 120, 0.9, false)}
+        <text x="200" y="45" text-anchor="middle" font-family="Fredoka" font-size="20" fill="#7c3aed">🙀 MEOW?! I'm NOT a present!</text>
+      `),
+      meltingSnowman: () => svgWrap('#bae6fd', '#fef08a', `
+        <circle cx="330" cy="55" r="36" fill="#ffd166"/>
+        <rect x="0" y="215" width="400" height="85" fill="#fde68a"/>
+        <!-- Melted Puddle -->
+        <ellipse cx="200" cy="235" rx="115" ry="26" fill="#e0f2fe" stroke="#fff" stroke-width="4"/>
+        <circle cx="200" cy="182" r="46" fill="#fff"/>
+        <!-- Cool Sunglasses -->
+        <rect x="172" y="168" width="24" height="14" rx="4" fill="#ff477e"/>
+        <rect x="204" y="168" width="24" height="14" rx="4" fill="#ff477e"/>
+        <polygon points="200,186 232,192 200,198" fill="#fb923c"/>
+      `),
+      partyReindeer: () => svgWrap('#f3e8ff', '#ffe4e6', `
+        <path d="M160 105 L130 45 M240 105 L270 45" stroke="#b45309" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="200" cy="165" r="72" fill="#d4a373" stroke="#fff" stroke-width="5"/>
+        <!-- Star Party Glasses -->
+        <polygon points="168,132 178,152 198,152 182,164 188,184 168,172 148,184 154,164 138,152 158,152" fill="#ff477e" stroke="#fff" stroke-width="3"/>
+        <polygon points="232,132 242,152 262,152 246,164 252,184 232,172 212,184 218,164 202,152 222,152" fill="#4ce0b3" stroke="#fff" stroke-width="3"/>
+        <path d="M180 202 Q200 222 220 202" fill="none" stroke="#3d1e36" stroke-width="4" stroke-linecap="round"/>
+      `),
+      naughtyKitten: () => svgWrap('#dcfce7', '#fce7f3', `
+        <polygon points="115,35 20,265 210,265" fill="#2ec4b6"/>
+        <circle cx="170" cy="160" r="18" fill="#ff70a6" stroke="#fff" stroke-width="4"/>
+        <!-- Playful Kitten -->
+        <circle cx="275" cy="175" r="46" fill="#ffd166" stroke="#fff" stroke-width="4"/>
+        <polygon points="240,145 248,108 272,135" fill="#ffd166"/>
+        <polygon points="310,145 302,108 278,135" fill="#ffd166"/>
+        <path d="M232 175 L192 162" stroke="#ffd166" stroke-width="16" stroke-linecap="round"/>
+        ${kawaiiFace(275, 175, 0.85)}
+      `),
+      stuffedSanta: () => svgWrap('#ffe4e6', '#fef3c7', `
+        <circle cx="200" cy="195" r="88" fill="#ff477e" stroke="#fff" stroke-width="5"/>
+        <rect x="115" y="192" width="170" height="22" fill="#2b2d42"/>
+        <rect x="182" y="186" width="36" height="34" rx="6" fill="#ffd166"/>
+        <circle cx="200" cy="95" r="38" fill="#ffe0bd"/>
+        <path d="M168 68 L200 22 L232 68 Z" fill="#ff477e"/>
+        ${kawaiiFace(200, 96, 0.85)}
+        <text x="90" y="95" font-size="34">🍪</text>
+        <text x="285" y="95" font-size="34">🍪</text>
+      `),
+      flyingPenguin: () => svgWrap('#bae6fd', '#ede9fe', `
+        <ellipse cx="200" cy="165" rx="52" ry="68" fill="#2b2d42" stroke="#fff" stroke-width="5"/>
+        <ellipse cx="200" cy="178" rx="34" ry="48" fill="#fff"/>
+        <ellipse cx="135" cy="150" rx="28" ry="12" fill="#2b2d42" transform="rotate(-35 135 150)"/>
+        <ellipse cx="265" cy="150" rx="28" ry="12" fill="#2b2d42" transform="rotate(35 265 150)"/>
+        <polygon points="190,145 210,145 200,162" fill="#fb923c"/>
+        <!-- Reindeer Antlers Headband -->
+        <path d="M175 102 L155 62 M225 102 L245 62" stroke="#ff70a6" stroke-width="8" stroke-linecap="round"/>
+        ${kawaiiFace(200, 134, 0.75)}
+      `),
+      flourAngel: () => svgWrap('#fff1f2', '#e0f2fe', `
+        <ellipse cx="200" cy="185" rx="140" ry="75" fill="#fff" stroke="#cbd5e1" stroke-width="4"/>
+        <!-- Cute Elf lying in flour -->
+        <circle cx="200" cy="128" r="30" fill="#ffe0bd"/>
+        <polygon points="175,108 200,65 225,108" fill="#4ce0b3"/>
+        <rect x="172" y="158" width="56" height="65" rx="20" fill="#4ce0b3"/>
+        ${kawaiiFace(200, 130, 0.8)}
+        <text x="200" y="280" text-anchor="middle" font-family="Fredoka" font-size="20" fill="#ff477e">😇 Making a Snow Angel in... FLOUR?!</text>
+      `),
+      flamingoSleigh: () => svgWrap('#fce7f3', '#e0f2fe', `
+        <!-- Sleigh -->
+        <path d="M60 175 L175 175 L165 225 L75 225 Z" fill="#ff477e" stroke="#ffd166" stroke-width="4"/>
+        <line x1="175" y1="195" x2="255" y2="185" stroke="#ffd166" stroke-width="5"/>
+        <!-- Pink Flamingo Pulling Sleigh! -->
+        <ellipse cx="285" cy="185" rx="34" ry="22" fill="#ff70a6" stroke="#fff" stroke-width="4"/>
+        <path d="M310 175 Q335 125 305 105" fill="none" stroke="#ff70a6" stroke-width="14" stroke-linecap="round"/>
+        <circle cx="302" cy="105" r="14" fill="#ff70a6"/>
+        <polygon points="290,105 276,112 292,115" fill="#2b2d42"/>
+        <line x1="280" y1="205" x2="280" y2="260" stroke="#ff477e" stroke-width="6"/>
+      `),
+      missingCarrot: () => svgWrap('#dbeafe', '#fce7f3', `
+        <circle cx="200" cy="205" r="62" fill="#fff" stroke="#bae6fd" stroke-width="4"/>
+        <circle cx="200" cy="115" r="46" fill="#fff" stroke="#bae6fd" stroke-width="4"/>
+        <circle cx="182" cy="106" r="6" fill="#2b2d42"/>
+        <circle cx="218" cy="106" r="6" fill="#2b2d42"/>
+        <!-- Question Mark where nose should be! -->
+        <text x="200" y="132" text-anchor="middle" font-family="Fredoka" font-size="28" fill="#ff477e">❓</text>
+        <text x="315" y="220" font-size="44">🐰🥕</text>
+      `),
+      runningGinger: () => svgWrap('#fef3c7', '#e0f2fe', `
+        <!-- Running Gingerbread -->
+        <g transform="translate(145,155) rotate(-14)">
+          <circle cx="0" cy="-42" r="30" fill="#c67d3b" stroke="#fff" stroke-width="4"/>
+          <rect x="-25" y="-12" width="50" height="58" rx="18" fill="#c67d3b" stroke="#fff" stroke-width="4"/>
+          ${kawaiiFace(0, -42, 0.7, false)}
+        </g>
+        <!-- Giant Glass of Milk Chasing -->
+        <rect x="245" y="105" width="76" height="115" rx="14" fill="#fff" stroke="#7dd3fc" stroke-width="5"/>
+        <rect x="252" y="130" width="62" height="82" rx="8" fill="#e0f2fe"/>
+        ${kawaiiFace(283, 168, 0.8)}
+      `)
+    };
+
+    /* =========================================================================
+       4. MASSIVE 48-QUESTION PICTURE QUIZ BANK
+       ========================================================================= */
+    const QUIZ_BANK = {
+      world: [
+        { art: 'japanKfc', q: 'In Japan, what super famous crispy meal do millions of families eat on Christmas?', options: ['🍗 Fried Chicken & Shortcake', '🍕 Pepperoni Pizza', '🌮 Spicy Tacos', '🍔 Cheeseburgers'], ans: 0, fact: 'Over 3.5 million Japanese families order crispy Christmas chicken & strawberry shortcake every December!' },
+        { art: 'ausSurfSanta', q: 'In Australia, Christmas is in the middle of SUMMER! What is Santa doing here?', options: ['⛷️ Skiing on snow', '🏄 Surfing at the beach!', '⛸️ Ice skating', '🏔️ Climbing Everest'], ans: 1, fact: 'Aussie Christmas is super sunny and warm—people have beach BBQs and Santa even rides the waves!' },
+        { art: 'germanyPickle', q: 'In a fun German-style tradition, what silly green ornament is hidden on the Christmas tree?', options: ['🥒 A Christmas Pickle!', '🥦 A Broccoli', '🐸 A Frog', '🥑 An Avocado'], ans: 0, fact: 'Whoever spots the hidden green pickle ornament first on Christmas morning gets a special extra gift!' },
+        { art: 'swedenGoat', q: 'Every December in Sweden, people build a GIANT straw statue of which cute animal?', options: ['🦄 A Unicorn', '🐐 The Yule Goat!', '🐘 An Elephant', '🦒 A Giraffe'], ans: 1, fact: 'The giant Gävle Yule Goat in Sweden is over 13 meters tall and decorated with bright red ribbons!' },
+        { art: 'venezuelaSkate', q: 'In Caracas, Venezuela, how do kids & families travel to Christmas morning church?', options: ['🛼 On Roller Skates!', '🚲 On Unicycles', '🛶 In Canoes', '🐎 On Horses'], ans: 0, fact: 'They even close the city roads to cars so everyone can safely roller-skate to Christmas Mass!' },
+        { art: 'norwayBroom', q: 'In Norway, what funny household item do people HIDE on Christmas Eve?', options: ['🧹 All the Brooms!', '🥄 All the Spoons', '🧦 All the Socks', '🪑 All the Chairs'], ans: 0, fact: 'Old Norwegian folklore says mischievous witches look for brooms to fly on Christmas Eve, so people hide them!' },
+        { art: 'italyBefana', q: 'In Italy, who flies on a broomstick in January bringing candy to good kids?', options: ['🧙‍♀️ Friendly La Befana!', '🧚 The Tooth Fairy', '🦸 Super Mario', '🐱 A Flying Cat'], ans: 0, fact: 'La Befana is a kind old Italian witch who fills children’s stockings with sweets and treats!' },
+        { art: 'mexicoPinata', q: 'During Christmas Posadas in Mexico, kids swing a stick to break open what colorful star?', options: ['⭐ A Candy Piñata!', '🎈 A Giant Balloon', '🥁 A Big Drum', '🥥 A Coconut'], ans: 0, fact: 'Traditional Christmas piñatas have 7 colorful points and shower everyone with yummy candies and fruit!' },
+        { art: 'ukraineSpider', q: 'In Ukraine, putting which sparkly ornament on the Christmas tree brings GOOD LUCK?', options: ['🕷️ A Sparkly Spiderweb!', '🐙 An Octopus', '🦋 A Butterfly', '🐝 A Bumblebee'], ans: 0, fact: 'A sweet Ukrainian folktale tells of a spider who spun a magical silver-and-gold web on a poor family’s tree!' },
+        { art: 'philippinesParol', q: 'In the Philippines, families hang glowing star-shaped Christmas lanterns called what?', options: ['🌟 Parol Lanterns!', '🏮 Paper Boats', '🪁 Kites', '☂️ Umbrellas'], ans: 0, fact: 'The Philippines has the longest Christmas season in the world—starting all the way in September!' },
+        { art: 'finlandLapland', q: 'Which snowy northern country is famous for Santa Claus Village in Lapland?', options: ['🇫🇮 Finland!', '🇧🇷 Brazil', '🇪🇬 Egypt', '🇲🇽 Mexico'], ans: 0, fact: 'You can visit Santa’s official post office in Rovaniemi, Finland, right on the Arctic Circle!' },
+        { art: 'ukCracker', q: 'In the UK, people pull colorful "Christmas Crackers" at dinner! What pops out inside?', options: ['👑 A Paper Crown & Joke!', '🐸 A Rubber Frog', '🧦 A Wet Sock', '🥕 A Carrot'], ans: 0, fact: 'Everyone wears their silly colorful paper crown during Christmas dinner and reads a cheesy joke!' }
+      ],
+      food: [
+        { art: 'shortcake', q: 'Look at this fluffy white cake topped with bright red berries! What is it?', options: ['🍰 Strawberry Shortcake!', '🧀 Cheesecake', '🥕 Carrot Cake', '🍫 Brownie'], ans: 0, fact: 'Japanese Christmas Strawberry Shortcake is super light, creamy, and loved by kids everywhere!' },
+        { art: 'friedChicken', q: 'Yum! Which crispy, golden party food is a HUGE Christmas Eve favorite in Japan?', options: ['🍗 Crispy Fried Chicken!', '🥦 Steamed Broccoli', '🍜 Cold Noodles', '🥗 Garden Salad'], ans: 0, fact: 'People reserve their Christmas chicken buckets weeks in advance so they don’t miss out!' },
+        { art: 'yuleLog', q: 'This famous French Christmas cake is shaped like a cozy wooden tree log! What is it?', options: ['🪵 Bûche de Noël (Yule Log)!', '🍩 Giant Donut', '🥞 Pancake Stack', '🧁 Cupcake'], ans: 0, fact: 'Bûche de Noël is a rolled chocolate sponge cake covered in frosting that looks just like tree bark!' },
+        { art: 'gingerbreadMan', q: 'Run, run, as fast as you can! You can’t catch this spiced Christmas cookie!', options: ['🍪 Gingerbread Man!', '🥐 Croissant', '🥨 Pretzel', '🧇 Waffle'], ans: 0, fact: 'Queen Elizabeth I is said to have made the very first gingerbread men shaped like her royal guests!' },
+        { art: 'gingerbreadHouse', q: 'You can actually EAT the roof, walls, and candy windows of this Christmas creation!', options: ['🏠 Gingerbread House!', '🏰 Sandcastle', '⛺ Camping Tent', 'igloo 🧊 Ice Igloo'], ans: 0, fact: 'Gingerbread houses became super famous after the fairy tale of Hansel and Gretel!' },
+        { art: 'candyCane', q: 'What sweet, minty, red-and-white striped treat is shaped like the letter "J"?', options: ['🍬 Candy Cane!', '🍭 Lollipop', '🍫 Chocolate Bar', '🍿 Popcorn'], ans: 0, fact: 'Candy canes are usually peppermint flavored—and they look awesome hanging on a Christmas tree!' },
+        { art: 'christmasPudding', q: 'Whoa! This traditional British Christmas dessert is sometimes served with a tiny BLUE FLAME on top!', options: ['🔥 Christmas Pudding!', '🍨 Ice Cream Cone', '🍮 Jello', '🍎 Apple Pie'], ans: 0, fact: 'Families stir Christmas pudding together and make a secret Christmas wish!' },
+        { art: 'panettone', q: 'This tall, fluffy, dome-shaped sweet bread full of candied fruit comes from Italy!', options: ['🍞 Panettone!', '🥖 Baguette', '🥯 Bagel', '🫓 Flatbread'], ans: 0, fact: 'Panettone is so tall and fluffy that bakers actually hang it upside-down while it cools!' },
+        { art: 'hotCocoa', q: 'What warm, cozy chocolate drink gets even yummier with floating white marshmallows?', options: ['☕ Hot Cocoa!', '🍋 Lemonade', '🥤 Cola', '🍵 Iced Tea'], ans: 0, fact: 'Hot cocoa with melting marshmallows is the ultimate winter warm-up after playing in the snow!' },
+        { art: 'roastTurkey', q: 'What big, golden roasted bird is the centerpiece of many Christmas dinners?', options: ['🦃 Roast Turkey!', '🐧 Penguin', '🦜 Parrot', '🦩 Flamingo'], ans: 0, fact: 'Roast turkey is often served with yummy cranberry sauce, mashed potatoes, and gravy!' },
+        { art: 'sugarCookies', q: 'Kids love decorating these buttery star-shaped cookies with colorful icing & sprinkles!', options: ['⭐ Sugar Cookies!', '🥔 Potato Chips', '🥜 Peanuts', '🍇 Raisins'], ans: 0, fact: 'Many kids leave a plate of frosted sugar cookies and milk out for Santa on Christmas Eve!' },
+        { art: 'stollen', q: 'This yummy German Christmas fruit bread is covered in a snowy blanket of powdered sugar!', options: ['❄️ German Stollen!', '🍕 Cheese Pizza', '🌮 Burrito', '🍣 Sushi Roll'], ans: 0, fact: 'Stollen is shaped like a wrapped baby blanket and packed with sweet marzipan and dried fruit!' }
+      ],
+      trees: [
+        { art: 'starTopper', q: 'What shiny, glowing decoration usually sits right at the VERY TOP of a Christmas tree?', options: ['⭐ A Bright Star!', '👟 A Sneaker', '🎩 A Baseball Cap', '🍕 A Pizza Slice'], ans: 0, fact: 'Stars and angels are the two most popular Christmas tree toppers around the world!' },
+        { art: 'pinkBaubles', q: 'What are these round, shiny, colorful balls that hang on Christmas tree branches called?', options: ['🔮 Baubles (Ornaments)!', '🏀 Basketballs', '🎈 Water Balloons', '🥚 Eggs'], ans: 0, fact: 'Long ago, before glass baubles were invented, people decorated trees with real apples and nuts!' },
+        { art: 'tinsel', q: 'What sparkly, fluffy, shiny garland do we wrap around and around the Christmas tree?', options: ['✨ Tinsel Garland!', '🍝 Spaghetti', '🧣 Wool Scarf', '🪢 Jump Rope'], ans: 0, fact: 'Tinsel was invented in Germany over 400 years ago—and it used to be made of real silver!' },
+        { art: 'nutcracker', q: 'Which famous wooden toy soldier ornament also stars in a magical Christmas ballet?', options: ['💂 The Nutcracker!', '🤖 A Robot', '🤠 A Cowboy', '🏴‍☠️ A Pirate'], ans: 0, fact: 'Nutcrackers are symbols of good luck and originally helped crack open hard walnuts!' },
+        { art: 'fairyLightsArt', q: 'What makes a Christmas tree twinkle and glow at night in rainbow colors?', options: ['💡 Twinkling Fairy Lights!', '🔦 Flashlights', '🕯️ Birthday Candles', '🎆 Fireworks'], ans: 0, fact: 'Electric Christmas tree lights were invented in 1882—making trees way safer and brighter!' },
+        { art: 'hangingCandy', q: 'Which yummy striped treat doubles as a cute hook ornament on the tree?', options: ['🍬 A Candy Cane!', '🍌 A Banana', '🌭 A Hot Dog', '🥨 A Pretzel'], ans: 0, fact: 'Careful—candy canes hanging on the tree mysteriously disappear before Christmas Day!' },
+        { art: 'snowmanOrnament', q: 'This cute blushing tree ornament has a carrot nose and a cozy pink scarf!', options: ['☃️ Snowman Ornament!', '🐻 Polar Bear', '🐧 Penguin', '🦭 Baby Seal'], ans: 0, fact: 'Best part about a snowman ornament? It NEVER melts inside a warm house!' },
+        { art: 'upsideDownTree', q: 'WHOA! Look at this quirky real-life Christmas tradition! How is this tree hanging?', options: ['🙃 Upside-Down from the Ceiling!', '🌊 Underwater', '🚗 On a Car Roof', '🛌 In a Bed'], ans: 0, fact: 'Upside-down Christmas trees are a real centuries-old tradition from Central Europe—and cats can’t climb them!' },
+        { art: 'ribbonBows', q: 'What soft, girly, pretty decoration looks amazing tied onto both trees AND gift boxes?', options: ['🎀 Velvet Ribbon Bows!', '🧦 Fuzzy Socks', '🧤 Mittens', '🕶️ Sunglasses'], ans: 0, fact: 'Big pastel pink and gold ribbon bows are one of the trendiest Christmas tree styles!' },
+        { art: 'pinecone', q: 'What natural forest treasure falls from pine trees and looks super cute frosted with snow?', options: ['🌲 A Frosted Pinecone!', '🥥 A Coconut', '🍍 A Pineapple', '🌵 A Cactus'], ans: 0, fact: 'Pinecones open up when it’s warm and dry, and close up tight when it’s cold and wet!' },
+        { art: 'wreath', q: 'What round, green, berry-decorated circle do families hang on their FRONT DOOR?', options: ['🌿 A Christmas Wreath!', '🍩 A Giant Donut', '🛞 A Bicycle Tire', '🛟 A Life Ring'], ans: 0, fact: 'The circle shape of a Christmas wreath represents friendship and love that never ends!' },
+        { art: 'stocking', q: 'Kids hang this giant fuzzy sock by the fireplace! What do good kids hope to find inside?', options: ['🎁 Toys & Candy!', '🪨 A Lump of Coal', '🥦 Broccoli', '🧅 Raw Onions'], ans: 0, fact: 'Legend says St. Nicholas dropped gold coins down a chimney and they landed right inside drying socks!' }
+      ],
+      funny: [
+        { art: 'santaChimney', q: 'OH NO!! Look at Santa’s wiggling boots! What funny thing just happened to him?', options: ['🧱 He got STUCK in the Chimney!', '🤸 He is doing a Handstand', '🏊 He is Diving', '💃 He is Breakdancing'], ans: 0, fact: 'Note to Santa: Maybe eat 5 cookies instead of 50 before sliding down the next chimney!' },
+        { art: 'rudolphNose', q: 'Why do all the other reindeer let Rudolph lead Santa’s sleigh on foggy nights?', options: ['🔴 His Super-Bright Glowing Nose!', '🏎️ He has Turbo Boots', '🗺️ He has a GPS Phone', '🕶️ He has Night Vision'], ans: 0, fact: 'Rudolph’s glowing red nose works like a magical Christmas lighthouse in the sky!' },
+        { art: 'elfWrapsCat', q: 'HAHAHA! This mischievous Christmas Elf got carried away wrapping gifts! Who did he wrap?', options: ['🐱 A Very Surprised Cat!', '🐶 A Sleepy Puppy', '🦖 A T-Rex', '🦆 A Rubber Duck'], ans: 0, fact: 'Rule #1 of Santa’s Workshop: Always double-check that the family cat isn’t sitting in the gift box!' },
+        { art: 'meltingSnowman', q: 'Uh-oh! This cool Snowman went on a sunny beach vacation! What is happening to him?', options: ['☀️ He is Melting into a Puddle!', '💪 He is Getting Bigger', '❄️ He is Freezing Solid', '✈️ He is Flying Away'], ans: 0, fact: 'At least he remembered to wear his stylish pink sunglasses while turning into a puddle!' },
+        { art: 'partyReindeer', q: 'Look at this groovy Reindeer! What is he ready to do at the Christmas party?', options: ['🕺 Dance & Party All Night!', '😴 Take a Nap', '📚 Do Math Homework', '🧹 Sweep the Floor'], ans: 0, fact: 'After delivering presents around the whole world, even reindeer deserve a disco party!' },
+        { art: 'naughtyKitten', q: 'STOP THAT KITTEN! What naughty thing is this cute cat doing to the Christmas tree?', options: ['🐾 Batting Ornaments Off!', '💧 Watering the Tree', '🎁 Wrapping Presents', '🎵 Singing Carols'], ans: 0, fact: 'To a kitten, a sparkly Christmas tree is basically the world’s greatest giant cat toy!' },
+        { art: 'stuffedSanta', q: 'Santa’s belly is HUGE! Why is Santa feeling so super-duper stuffed right now?', options: ['🍪 He Ate 100 Christmas Cookies!', '🎈 He Swallowed a Balloon', '🏀 He Hid a Basketball', '🛋️ He Ate a Pillow'], ans: 0, fact: 'If every kid leaves 2 cookies, Santa would eat over 300 MILLION cookies in one night!' },
+        { art: 'flyingPenguin', q: 'This adorable Penguin put on reindeer antlers! What is he trying to do?', options: ['✈️ Fly with Santa’s Reindeer!', '🏊 Swim in a Pool', '🎸 Play Guitar', '🍳 Cook Pancakes'], ans: 0, fact: 'Penguins can’t fly in the sky—but they can "fly" super fast underwater!' },
+        { art: 'flourAngel', q: 'WHOA! This silly Elf wanted to make a snow angel inside the kitchen! What did he use?', options: ['🧁 Spilled White Baking Flour!', '🫧 Bubble Bath', '🍚 Steamed Rice', '☁️ Real Clouds'], ans: 0, fact: 'Mrs. Claus is definitely going to hand that elf a broom when she sees the kitchen!' },
+        { art: 'flamingoSleigh', q: 'WAIT A SECOND! The reindeer are on vacation! What pink birds are pulling Santa’s sleigh?', options: ['🦩 Pink Flamingos!', '🐔 Chickens', '🦉 Owls', '🦚 Peacocks'], ans: 0, fact: 'A group of pink flamingos is actually called a "flamboyance"—super stylish for Santa!' },
+        { art: 'missingCarrot', q: 'SPOT THE FUNNY THING! Look closely at the Snowman’s face—what did the bunny steal?', options: ['🥕 His Carrot Nose!', '🎩 His Top Hat', '🧣 His Scarf', '🧤 His Mittens'], ans: 0, fact: 'Never build a snowman next to a hungry bunny unless you have spare carrots!' },
+        { art: 'runningGinger', q: 'HAHA! Why is the Gingerbread Man running away as fast as his little cookie legs can go?', options: ['🥛 A Giant Glass of Milk is Chasing Him!', '🌧️ It’s Raining', '🐝 A Bee is Chasing Him', '🚌 He Missed the Bus'], ans: 0, fact: 'Every gingerbread cookie knows: NEVER get dunked in a giant glass of cold milk!' }
+      ]
+    };
+
+    const PARTY_CHALLENGES = [
+      'Whole team makes a CUTE REINDEER POSE with antler hands for +50 bonus points!',
+      'Whole team shouts "MERRY CHRISTMAS!!" super loud together for +50 bonus points!',
+      'Team Captain does a 3-second HAPPY SANTA DANCE for +50 bonus points!',
+      'Whole team strikes a SPARKLY CHRISTMAS TREE POSE for +50 bonus points!',
+      'Whole team gives each other BIG HIGH-FIVES for +50 bonus points!'
+    ];
+
+    /* =========================================================================
+       5. GAME STATE & TEAM MANAGEMENT
+       ========================================================================= */
+    const AVATARS = ['🎅', '🤶', '🦌', '☃️', '🎄', '🍪', '🧝', '🦄', '🐻‍❄️', '🎁', '🍬', '🧁', '⭐', '🐧', '🎀', '🦊'];
+    const DEFAULT_TEAM_NAMES = [
+      'Pink Santas', 'Candy Canes', 'Snow Angels', 'Sparkle Elves',
+      'Jingle Bells', 'Cupcake Stars', 'Mint Reindeer', 'Frosty Paws',
+      'Ribbon Bows', 'Sugar Plums', 'Twinkle Trees', 'Berry Bears'
+    ];
+
+    let teams = [];
+    let roundNumber = 1;
+    let turnQueue = []; // array of team IDs remaining in current round
+    let currentTeamId = null;
+    let usedQuestions = { world: [], food: [], trees: [], funny: [] };
+    let currentQuestion = null;
+    let currentQuestionBonus = false;
+    let questionAnswered = false;
+    let partyBonusAwarded = false;
+    let cheerAwarded = false;
+    let gameStarted = false;
+
+    function initDefaultTeams() {
+      teams = [];
+      for (let i = 0; i < 12; i++) {
+        teams.push({
+          id: 'team-' + (i + 1),
+          name: DEFAULT_TEAM_NAMES[i] || `Team ${i + 1}`,
+          captain: '',
+          avatar: AVATARS[i % AVATARS.length],
+          isKindy: false,
+          score: 0
+        });
+      }
+      // Plus 1 Kindy Team!
+      teams.push({
+        id: 'team-kindy',
+        name: 'Kindy Stars',
+        captain: '',
+        avatar: '🦄',
+        isKindy: true,
+        score: 0
+      });
+      renderSetupGrid();
+    }
+
+    function addTeamRow(isKindy = false) {
+      if (teams.length >= 20) return;
+      SFX.click();
+      const idx = teams.length + 1;
+      teams.push({
+        id: 'team-' + Date.now() + '-' + idx,
+        name: isKindy ? `Kindy Stars ${idx}` : `Team ${idx}`,
+        captain: '',
+        avatar: AVATARS[idx % AVATARS.length],
+        isKindy,
+        score: 0
+      });
+      renderSetupGrid();
+    }
+
+    function removeTeamRow(id) {
+      if (teams.length <= 2) return;
+      SFX.click();
+      teams = teams.filter(t => t.id !== id);
+      renderSetupGrid();
+    }
+
+    function cycleAvatar(id) {
+      SFX.click();
+      const t = teams.find(x => x.id === id);
+      if (!t) return;
+      const nextIdx = (AVATARS.indexOf(t.avatar) + 1) % AVATARS.length;
+      t.avatar = AVATARS[nextIdx];
+      renderSetupGrid();
+    }
+
+    function toggleKindy(id) {
+      SFX.pop();
+      const t = teams.find(x => x.id === id);
+      if (!t) return;
+      t.isKindy = !t.isKindy;
+      renderSetupGrid();
+    }
+
+    function updateTeamField(id, field, val) {
+      const t = teams.find(x => x.id === id);
+      if (t) t[field] = val;
+    }
+
+    function renderSetupGrid() {
+      const grid = document.getElementById('setupTeamsGrid');
+      grid.innerHTML = teams.map((t, idx) => `
+        <div class="rounded-3xl p-3.5 border-3 transition-all ${t.isKindy ? 'bg-gradient-to-br from-amber-50 via-pink-50 to-purple-50 border-amber-300 shadow-md' : 'bg-white/90 border-pink-200 shadow-sm'}">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <button onclick="cycleAvatar('${t.id}')" title="Click to change mascot!" class="w-11 h-11 rounded-2xl bg-pink-100 hover:bg-pink-200 border-2 border-white shadow flex items-center justify-center text-2xl transition-transform hover:scale-110 cursor-pointer">
+                ${t.avatar}
+              </button>
+              <span class="font-display font-bold text-xs uppercase tracking-wide ${t.isKindy ? 'text-amber-600' : 'text-pink-400'}">
+                ${t.isKindy ? '⭐ Kindy Team' : `Team #${idx + 1}`}
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleKindy('${t.id}')" title="Toggle Kindy Team" class="px-2.5 py-1 rounded-full text-xs font-extrabold border transition-all cursor-pointer ${t.isKindy ? 'bg-amber-400 text-amber-950 border-amber-500' : 'bg-pink-50 text-pink-400 border-pink-200 hover:bg-amber-100'}">
+                ⭐ Kindy
+              </button>
+              ${teams.length > 2 ? `<button onclick="removeTeamRow('${t.id}')" title="Remove Team" class="w-7 h-7 rounded-full bg-rose-50 text-rose-400 hover:bg-rose-500 hover:text-white font-bold text-xs transition-colors cursor-pointer">✕</button>` : ''}
+            </div>
+          </div>
+          <div class="space-y-2">
+            <input type="text" value="${escapeHtml(t.name)}" oninput="updateTeamField('${t.id}','name',this.value)" placeholder="Team Name..."
+              class="w-full px-3 py-1.5 rounded-xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none font-bold text-purple-950 text-sm bg-white" />
+            <input type="text" value="${escapeHtml(t.captain)}" oninput="updateTeamField('${t.id}','captain',this.value)" placeholder="👑 Captain Name..."
+              class="w-full px-3 py-1.5 rounded-xl border-2 border-purple-100 focus:border-purple-400 focus:outline-none font-bold text-purple-700 text-xs bg-purple-50/40" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    /* =========================================================================
+       6. VIEW NAVIGATION & GAME START
+       ========================================================================= */
+    function showView(viewId) {
+      ['viewSetup', 'viewHub', 'viewQuiz', 'viewTieBreaker', 'viewPodium'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+    }
+
+    function startGame() {
+      // Ensure every team has a non-empty name
+      teams.forEach((t, i) => {
+        if (!t.name.trim()) t.name = t.isKindy ? `Kindy Stars` : `Team ${i + 1}`;
+      });
+      gameStarted = true;
+      SFX.jingle();
+      launchConfetti(80);
+
+      // Show gameplay header buttons
+      ['btnLeaderboard', 'btnTieBreaker', 'btnPodium', 'btnBackSetup', 'liveScoreStrip'].forEach(id => {
+        document.getElementById(id).classList.remove('hidden');
+      });
+
+      if (turnQueue.length === 0) refillRoundQueue();
+      renderScoreStrip();
+      renderHubState();
+      showView('viewHub');
+    }
+
+    function goToSetup() {
+      SFX.click();
+      renderSetupGrid();
+      showView('viewSetup');
+    }
+
+    function playAgainSameTeams() {
+      SFX.jingle();
+      teams.forEach(t => t.score = 0);
+      roundNumber = 1;
+      usedQuestions = { world: [], food: [], trees: [], funny: [] };
+      currentTeamId = null;
+      refillRoundQueue();
+      renderScoreStrip();
+      renderHubState();
+      showView('viewHub');
+    }
+
+    /* =========================================================================
+       7. RANDOM TEAM SHUFFLER (FAIR ROUND-ROBIN)
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function refillRoundQueue() {
+      turnQueue = shuffleArray(teams.map(t => t.id));
+    }
+
+    function renderHubState() {
+      document.getElementById('headerRoundBadge').textContent = `🎄 Round ${roundNumber}`;
+      document.getElementById('turnStatusPill').textContent = `🎲 Round ${roundNumber} • Fair Random Team Shuffler`;
+
+      // Update category counts
+      ['world', 'food', 'trees', 'funny'].forEach(cat => {
+        const left = QUIZ_BANK[cat].length - usedQuestions[cat].length;
+        document.getElementById(`count-${cat}`).textContent = left > 0 ? `${left} left` : '♻️ Reshuffle';
+      });
+
+      // Render Queue
+      const qList = document.getElementById('queueList');
+      document.getElementById('queueCountBadge').textContent = `${turnQueue.length} left`;
+      if (turnQueue.length === 0) {
+        qList.innerHTML = `<span class="text-xs font-bold text-pink-500">🎉 Everyone played! Next shuffle starts Round ${roundNumber + 1}!</span>`;
+      } else {
+        qList.innerHTML = turnQueue.map(id => {
+          const t = teams.find(x => x.id === id);
+          if (!t) return '';
+          return `<span class="inline-flex items-center gap-1 bg-white border border-pink-200 px-2.5 py-1 rounded-full text-xs font-bold text-purple-900">
+            <span>${t.avatar}</span><span>${escapeHtml(t.name)}</span>
+          </span>`;
+        }).join('');
+      }
+
+      // Spotlight state
+      const catSection = document.getElementById('categorySection');
+      const btnMystery = document.getElementById('btnMysteryCat');
+      if (currentTeamId) {
+        const t = teams.find(x => x.id === currentTeamId);
+        document.getElementById('spotAvatar').textContent = t.avatar;
+        document.getElementById('spotTeamName').textContent = t.name;
+        document.getElementById('spotKindyBadge').classList.toggle('hidden', !t.isKindy);
+        document.getElementById('spotCaptain').textContent = t.captain ? `👑 Captain: ${t.captain}` : '👑 Ready to play!';
+        document.getElementById('spotScoreLine').classList.remove('hidden');
+        document.getElementById('spotScoreVal').textContent = t.score;
+        catSection.classList.remove('opacity-50', 'pointer-events-none');
+        btnMystery.classList.remove('hidden');
+      } else {
+        document.getElementById('spotAvatar').textContent = '🎁';
+        document.getElementById('spotTeamName').textContent = "Who's Up Next?!";
+        document.getElementById('spotKindyBadge').classList.add('hidden');
+        document.getElementById('spotCaptain').textContent = 'Click the big Shuffle Button to pick the next team!';
+        document.getElementById('spotScoreLine').classList.add('hidden');
+        catSection.classList.add('opacity-50', 'pointer-events-none');
+        btnMystery.classList.add('hidden');
+      }
+    }
+
+    let isShuffling = false;
+    function spinRandomTeam() {
+      if (isShuffling) return;
+      isShuffling = true;
+      if (turnQueue.length === 0) {
+        roundNumber++;
+        refillRoundQueue();
+      }
+
+      const chosenId = turnQueue.shift();
+      const chosenTeam = teams.find(t => t.id === chosenId);
+      const btn = document.getElementById('btnShuffleNext');
+      btn.disabled = true;
+
+      let ticks = 0;
+      const totalTicks = 18;
+      const interval = setInterval(() => {
+        const randTeam = teams[Math.floor(Math.random() * teams.length)];
+        document.getElementById('spotAvatar').textContent = randTeam.avatar;
+        document.getElementById('spotTeamName').textContent = randTeam.name;
+        document.getElementById('spotCaptain').textContent = '🎲 Shuffling teams...';
+        SFX.tick();
+        ticks++;
+        if (ticks >= totalTicks) {
+          clearInterval(interval);
+          currentTeamId = chosenTeam.id;
+          isShuffling = false;
+          btn.disabled = false;
+          SFX.fanfare();
+          launchConfetti(45);
+          renderHubState();
+          renderScoreStrip();
+        }
+      }, 75);
+    }
+
+    function pickRandomCategory() {
+      SFX.pop();
+      const cats = ['world', 'food', 'trees', 'funny'];
+      const chosen = cats[Math.floor(Math.random() * cats.length)];
+      startQuestion(chosen);
+    }
+
+    /* =========================================================================
+       8. LIVE SCOREBOARD STRIP & MODAL
+       ========================================================================= */
+    function checkTies() {
+      const sorted = [...teams].sort((a, b) => b.score - a.score);
+      const hasTie = sorted.length >= 2 && sorted.some((t, i) => i > 0 && t.score === sorted[i - 1].score && t.score > 0);
+      document.getElementById('headerTieAlert').classList.toggle('hidden', !hasTie);
+      return hasTie;
+    }
+
+    function renderScoreStrip() {
+      const container = document.getElementById('scoreStripContainer');
+      const sorted = [...teams].sort((a, b) => b.score - a.score);
+      container.innerHTML = sorted.map((t, i) => {
+        const isCurrent = t.id === currentTeamId;
+        return `
+          <div onclick="openLeaderboardModal()" class="cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-2xl border-2 transition-all ${
+            isCurrent
+              ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white border-white shadow-md scale-105'
+              : t.isKindy
+                ? 'bg-amber-50 border-amber-300 text-amber-900'
+                : 'bg-pink-50/70 border-pink-100 text-purple-900'
+          }">
+            <span class="text-xs font-black opacity-70">#${i + 1}</span>
+            <span class="text-lg">${t.avatar}</span>
+            <span class="font-display font-bold text-sm whitespace-nowrap">${escapeHtml(t.name)}</span>
+            <span class="font-black text-sm px-2 py-0.5 rounded-full ${isCurrent ? 'bg-white/25 text-white' : 'bg-white text-pink-600'}">${t.score}</span>
+          </div>
+        `;
+      }).join('');
+      checkTies();
+    }
+
+    function openLeaderboardModal() {
+      SFX.click();
+      renderLeaderboardModalBody();
+      document.getElementById('leaderboardModal').classList.remove('hidden');
+    }
+
+    function closeLeaderboardModal() {
+      SFX.click();
+      document.getElementById('leaderboardModal').classList.add('hidden');
+    }
+
+    function adjustScore(teamId, delta) {
+      const t = teams.find(x => x.id === teamId);
+      if (!t) return;
+      t.score = Math.max(0, t.score + delta);
+      delta > 0 ? SFX.pop() : SFX.click();
+      renderScoreStrip();
+      renderLeaderboardModalBody();
+      if (currentTeamId === teamId) {
+        document.getElementById('spotScoreVal').textContent = t.score;
+      }
+    }
+
+    function renderLeaderboardModalBody() {
+      const body = document.getElementById('leaderboardModalBody');
+      const sorted = [...teams].sort((a, b) => b.score - a.score);
+      body.innerHTML = sorted.map((t, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl border-2 ${t.isKindy ? 'bg-amber-50 border-amber-200' : 'bg-pink-50/60 border-pink-100'}">
+          <div class="flex items-center gap-3">
+            <span class="font-display font-bold text-lg w-8 text-center text-pink-500">#${idx + 1}</span>
+            <span class="text-3xl">${t.avatar}</span>
+            <div>
+              <div class="font-display font-bold text-lg text-purple-950 flex items-center gap-2">
+                ${escapeHtml(t.name)}
+                ${t.isKindy ? '<span class="kindy-sparkle text-white text-[10px] px-2 py-0.5 rounded-full">⭐ KINDY</span>' : ''}
+              </div>
+              <div class="text-xs font-bold text-purple-600">${t.captain ? '👑 Captain: ' + escapeHtml(t.captain) : 'No captain set'}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="adjustScore('${t.id}', -50)" class="btn-candy btn-white px-3 py-1 text-sm">-50</button>
+            <span class="font-display font-bold text-2xl text-pink-600 min-w-[70px] text-center">${t.score}</span>
+            <button onclick="adjustScore('${t.id}', 50)" class="btn-candy btn-mint px-3 py-1 text-sm">+50</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       9. PICTURE QUIZ GAMEPLAY
+       ========================================================================= */
+    const CAT_LABELS = {
+      world: '🌍 World Christmas',
+      food: '🍰 Christmas Food',
+      trees: '🎄 Trees & Ornaments',
+      funny: '🤪 Funny & Silly'
+    };
+
+    function startQuestion(category) {
+      if (!currentTeamId) return;
+      SFX.click();
+
+      // Pick unused question (or reset category pool if all 12 were played)
+      let pool = QUIZ_BANK[category].map((q, idx) => ({ ...q, idx })).filter(q => !usedQuestions[category].includes(q.idx));
+      if (pool.length === 0) {
+        usedQuestions[category] = [];
+        pool = QUIZ_BANK[category].map((q, idx) => ({ ...q, idx }));
+      }
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      usedQuestions[category].push(picked.idx);
+
+      // Shuffle answer order while tracking correct answer
+      const mappedOpts = picked.options.map((text, i) => ({ text, isCorrect: i === picked.ans }));
+      const shuffledOpts = shuffleArray(mappedOpts);
+
+      currentQuestion = { ...picked, category, shuffledOpts };
+      questionAnswered = false;
+      partyBonusAwarded = false;
+      cheerAwarded = false;
+      currentQuestionBonus = Math.random() < 0.28; // ~28% chance for 2X Star Bonus!
+
+      const team = teams.find(t => t.id === currentTeamId);
+
+      // Populate UI
+      document.getElementById('quizTeamAvatar').textContent = team.avatar;
+      document.getElementById('quizTeamName').textContent = team.name;
+      document.getElementById('quizKindyTag').classList.toggle('hidden', !team.isKindy);
+      document.getElementById('quizCaptainName').textContent = team.captain ? `👑 Captain: ${team.captain}` : '🎄 Team Turn!';
+      document.getElementById('quizCategoryPill').textContent = CAT_LABELS[category];
+      document.getElementById('quizBonusPill').classList.toggle('hidden', !currentQuestionBonus);
+
+      // Kindy Helper button highlight
+      const helperBtn = document.getElementById('btnKindyHelper');
+      helperBtn.disabled = false;
+      helperBtn.classList.toggle('animate-bounce', team.isKindy);
+
+      // Occasional Party Warm-Up Bonus (~35% chance)
+      const showParty = Math.random() < 0.35;
+      const partyBanner = document.getElementById('partyChallengeBanner');
+      if (showParty) {
+        partyBanner.classList.remove('hidden');
+        document.getElementById('partyChallengeText').textContent = 'PARTY BONUS: ' + PARTY_CHALLENGES[Math.floor(Math.random() * PARTY_CHALLENGES.length)];
+        const pBtn = document.getElementById('btnAwardPartyBonus');
+        pBtn.disabled = false;
+        pBtn.textContent = '✅ We Did It! (+50 pts)';
+      } else {
+        partyBanner.classList.add('hidden');
+      }
+
+      // Render SVG Art
+      const artFn = ART[picked.art];
+      document.getElementById('quizSvgContainer').innerHTML = artFn ? artFn() : '';
+
+      // Render Question & 4 Answer Buttons
+      document.getElementById('quizQuestionText').textContent = picked.q;
+      const colors = ['ans-a', 'ans-b', 'ans-c', 'ans-d'];
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('quizAnswersGrid').innerHTML = shuffledOpts.map((opt, idx) => `
+        <button id="ansBtn-${idx}" onclick="submitAnswer(${idx})" class="ans-btn ${colors[idx]} p-4 text-left flex items-center gap-3 min-h-[78px]">
+          <span class="w-10 h-10 rounded-full bg-white/30 flex items-center justify-center font-display font-bold text-xl shrink-0">${letters[idx]}</span>
+          <span class="font-display font-bold text-lg sm:text-xl leading-tight">${opt.text}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+      showView('viewQuiz');
+    }
+
+    function useKindyHelper() {
+      if (questionAnswered || !currentQuestion) return;
+      SFX.pop();
+      document.getElementById('btnKindyHelper').disabled = true;
+      document.getElementById('btnKindyHelper').classList.remove('animate-bounce');
+
+      const wrongIndices = currentQuestion.shuffledOpts
+        .map((o, i) => (!o.isCorrect ? i : -1))
+        .filter(i => i !== -1);
+      const toEliminate = shuffleArray(wrongIndices).slice(0, 2);
+      toEliminate.forEach(idx => {
+        const btn = document.getElementById(`ansBtn-${idx}`);
+        if (btn) btn.classList.add('ans-eliminated');
+      });
+    }
+
+    function awardPartyBonus() {
+      if (partyBonusAwarded) return;
+      partyBonusAwarded = true;
+      const team = teams.find(t => t.id === currentTeamId);
+      if (team) team.score += 50;
+      SFX.correct();
+      launchConfetti(50);
+      const pBtn = document.getElementById('btnAwardPartyBonus');
+      pBtn.disabled = true;
+      pBtn.textContent = '🎉 +50 Awarded!';
+      renderScoreStrip();
+    }
+
+    function submitAnswer(chosenIdx) {
+      if (questionAnswered) return;
+      questionAnswered = true;
+
+      const team = teams.find(t => t.id === currentTeamId);
+      const isCorrect = currentQuestion.shuffledOpts[chosenIdx].isCorrect;
+      const points = currentQuestionBonus ? 200 : 100;
+
+      // Style all buttons
+      currentQuestion.shuffledOpts.forEach((opt, idx) => {
+        const btn = document.getElementById(`ansBtn-${idx}`);
+        btn.disabled = true;
+        if (opt.isCorrect) btn.classList.add('ans-correct');
+        else if (idx === chosenIdx) btn.classList.add('ans-wrong');
+        else btn.style.opacity = '0.5';
+      });
+
+      const fbBox = document.getElementById('quizFeedbackBox');
+      const fbTitle = document.getElementById('feedbackTitle');
+      const fbFact = document.getElementById('feedbackFact');
+      const cheerBtn = document.getElementById('btnCheerBonus');
+
+      fbBox.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+
+      if (isCorrect) {
+        team.score += points;
+        SFX.correct();
+        launchConfetti(100);
+        fbBox.classList.add('bg-emerald-100', 'text-emerald-900');
+        fbTitle.textContent = `🎉 YAY!! +${points} POINTS for ${team.name}!`;
+        cheerBtn.classList.add('hidden');
+      } else {
+        SFX.wrong();
+        fbBox.classList.add('bg-rose-100', 'text-rose-900');
+        fbTitle.textContent = `💖 Nice Try, ${team.name}! Here's the fun answer:`;
+        cheerBtn.classList.remove('hidden');
+        cheerBtn.disabled = false;
+        cheerBtn.textContent = '💖 Great Try! (+50 Cheer)';
+      }
+
+      fbFact.textContent = '✨ Fun Fact: ' + currentQuestion.fact;
+      renderScoreStrip();
+    }
+
+    function awardCheerPoints() {
+      if (cheerAwarded) return;
+      cheerAwarded = true;
+      const team = teams.find(t => t.id === currentTeamId);
+      if (team) team.score += 50;
+      SFX.pop();
+      launchConfetti(40);
+      const btn = document.getElementById('btnCheerBonus');
+      btn.disabled = true;
+      btn.textContent = '💖 +50 Cheer Added!';
+      renderScoreStrip();
+    }
+
+    function finishTurn() {
+      SFX.click();
+      currentTeamId = null;
+      renderHubState();
+      renderScoreStrip();
+      showView('viewHub');
+    }
+
+    /* =========================================================================
+       10. INTERACTIVE TIE-BREAKER ARENA (RPS, LUCKY WHEEL, MYSTERY GIFTS)
+       ========================================================================= */
+    let tieSelectedIds = [];
+    let activeTieGame = 'rps';
+    let rpsMode = 'auto';
+    let rpsLiveChoices = { 1: null, 2: null };
+    let wheelTurnIndex = 0;
+    let wheelAngle = 0;
+    let wheelSpinning = false;
+    let giftTurnIndex = 0;
+
+    const WHEEL_SLICES = [
+      { label: '+50 🍬', pts: 50, color: '#ff85b3' },
+      { label: '+100 ⛄', pts: 100, color: '#5ce1b8' },
+      { label: '+150 🦌', pts: 150, color: '#ffd166' },
+      { label: '+200 ⭐', pts: 200, color: '#b8a1ff' },
+      { label: '+300 🎅', pts: 300, color: '#ff477e' },
+      { label: '+120 💃', pts: 120, color: '#4cc9f0' },
+      { label: '+75 🍪', pts: 75, color: '#ff9f1c' },
+      { label: '+250 🎁', pts: 250, color: '#2ec4b6' }
+    ];
+
+    function openTieBreaker() {
+      SFX.fanfare();
+      autoSelectTiedTeams(false);
+      renderTieChips();
+      switchTieGame(activeTieGame);
+      showView('viewTieBreaker');
+    }
+
+    function exitTieBreaker() {
+      SFX.click();
+      renderScoreStrip();
+      if (gameStarted) {
+        renderHubState();
+        showView('viewHub');
+      } else {
+        showView('viewSetup');
+      }
+    }
+
+    function autoSelectTiedTeams(playSound = true) {
+      if (playSound) SFX.pop();
+      // Find highest score group with 2+ teams, else pick top 2 teams
+      const scoreMap = {};
+      teams.forEach(t => {
+        scoreMap[t.score] = scoreMap[t.score] || [];
+        scoreMap[t.score].push(t.id);
+      });
+      const tiedScores = Object.keys(scoreMap).map(Number).sort((a, b) => b - a).filter(s => scoreMap[s].length >= 2);
+      if (tiedScores.length > 0) {
+        tieSelectedIds = [...scoreMap[tiedScores[0]]];
+      } else {
+        const sorted = [...teams].sort((a, b) => b.score - a.score);
+        tieSelectedIds = sorted.slice(0, 2).map(t => t.id);
+      }
+      wheelTurnIndex = 0;
+      giftTurnIndex = 0;
+      renderTieChips();
+      updateTieGameLabels();
+    }
+
+    function toggleTieTeam(id) {
+      SFX.click();
+      if (tieSelectedIds.includes(id)) {
+        if (tieSelectedIds.length > 1) tieSelectedIds = tieSelectedIds.filter(x => x !== id);
+      } else {
+        tieSelectedIds.push(id);
+      }
+      wheelTurnIndex = 0;
+      giftTurnIndex = 0;
+      renderTieChips();
+      updateTieGameLabels();
+    }
+
+    function renderTieChips() {
+      const box = document.getElementById('tieTeamChips');
+      box.innerHTML = teams.map(t => {
+        const sel = tieSelectedIds.includes(t.id);
+        return `
+          <button onclick="toggleTieTeam('${t.id}')" class="px-3.5 py-1.5 rounded-full font-bold text-sm border-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+            sel ? 'bg-pink-500 text-white border-white shadow-md scale-105' : 'bg-white text-purple-900 border-pink-200 hover:bg-pink-100'
+          }">
+            <span>${t.avatar}</span>
+            <span>${escapeHtml(t.name)}</span>
+            <span class="text-xs px-1.5 py-0.5 rounded-full ${sel ? 'bg-white/25' : 'bg-pink-100 text-pink-600'}">${t.score}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTieGame(game) {
+      SFX.click();
+      activeTieGame = game;
+      ['rps', 'wheel', 'gifts'].forEach(g => {
+        document.getElementById(`tieGame-${g}`).classList.toggle('hidden', g !== game);
+      });
+      updateTieGameLabels();
+      if (game === 'wheel') drawWheel();
+      if (game === 'gifts') resetMysteryGifts();
+    }
+
+    function updateTieGameLabels() {
+      const t1 = teams.find(t => t.id === tieSelectedIds[0]) || teams[0];
+      const t2 = teams.find(t => t.id === tieSelectedIds[1]) || teams[1] || teams[0];
+      document.getElementById('rpsP1Name').textContent = `${t1.avatar} ${t1.name}`;
+      document.getElementById('rpsP2Name').textContent = `${t2.avatar} ${t2.name}`;
+
+      const wTeam = teams.find(t => t.id === tieSelectedIds[wheelTurnIndex % tieSelectedIds.length]) || t1;
+      document.getElementById('wheelCurrentTeam').textContent = `${wTeam.avatar} ${wTeam.name}'s Spin!`;
+
+      const gTeam = teams.find(t => t.id === tieSelectedIds[giftTurnIndex % tieSelectedIds.length]) || t1;
+      document.getElementById('giftTurnLabel').textContent = `🎁 ${gTeam.avatar} ${gTeam.name}: Pick a Mystery Gift!`;
+    }
+
+    // --- RPS LOGIC ---
+    const RPS_ICONS = { rock: '✊', paper: '✋', scissors: '✌️' };
+    function setRpsMode(mode) {
+      SFX.click();
+      rpsMode = mode;
+      rpsLiveChoices = { 1: null, 2: null };
+      document.getElementById('rpsModeAuto').className = mode === 'auto' ? 'btn-candy btn-pink px-4 py-1.5 text-sm' : 'btn-candy btn-white px-4 py-1.5 text-sm';
+      document.getElementById('rpsModeLive').className = mode === 'live' ? 'btn-candy btn-pink px-4 py-1.5 text-sm' : 'btn-candy btn-white px-4 py-1.5 text-sm';
+      document.getElementById('rpsP1LiveBtns').classList.toggle('hidden', mode !== 'live');
+      document.getElementById('rpsP2LiveBtns').classList.toggle('hidden', mode !== 'live');
+      document.getElementById('rpsP1Hand').textContent = '✊';
+      document.getElementById('rpsP2Hand').textContent = '✊';
+      document.getElementById('rpsResultBanner').classList.add('hidden');
+    }
+
+    function pickLiveRps(playerNum, sign) {
+      SFX.click();
+      rpsLiveChoices[playerNum] = sign;
+      document.getElementById(`rpsP${playerNum}Hand`).textContent = RPS_ICONS[sign];
+    }
+
+    function playRpsBattle() {
+      const t1 = teams.find(t => t.id === tieSelectedIds[0]) || teams[0];
+      const t2 = teams.find(t => t.id === tieSelectedIds[1]) || teams[1] || teams[0];
+      const banner = document.getElementById('rpsResultBanner');
+      banner.classList.add('hidden');
+
+      if (rpsMode === 'live') {
+        if (!rpsLiveChoices[1] || !rpsLiveChoices[2]) {
+          banner.textContent = '👆 Pick a hand sign for both captains first!';
+          banner.classList.remove('hidden');
+          return;
+        }
+        resolveRps(t1, t2, rpsLiveChoices[1], rpsLiveChoices[2]);
+        return;
+      }
+
+      // Auto-battle animation
+      const signs = ['rock', 'paper', 'scissors'];
+      let count = 0;
+      const anim = setInterval(() => {
+        document.getElementById('rpsP1Hand').textContent = RPS_ICONS[signs[count % 3]];
+        document.getElementById('rpsP2Hand').textContent = RPS_ICONS[signs[(count + 1) % 3]];
+        SFX.tick();
+        count++;
+        if (count >= 12) {
+          clearInterval(anim);
+          const s1 = signs[Math.floor(Math.random() * 3)];
+          const s2 = signs[Math.floor(Math.random() * 3)];
+          document.getElementById('rpsP1Hand').textContent = RPS_ICONS[s1];
+          document.getElementById('rpsP2Hand').textContent = RPS_ICONS[s2];
+          resolveRps(t1, t2, s1, s2);
+        }
+      }, 90);
+    }
+
+    function resolveRps(t1, t2, s1, s2) {
+      const banner = document.getElementById('rpsResultBanner');
+      banner.classList.remove('hidden');
+      if (s1 === s2) {
+        SFX.pop();
+        banner.textContent = '🤝 IT’S A DRAW! Shoot Again!';
+        return;
+      }
+      const p1Wins = (s1 === 'rock' && s2 === 'scissors') || (s1 === 'paper' && s2 === 'rock') || (s1 === 'scissors' && s2 === 'paper');
+      const winner = p1Wins ? t1 : t2;
+      winner.score += 100;
+      SFX.fanfare();
+      launchConfetti(90);
+      banner.textContent = `🎉 ${winner.avatar} ${winner.name} WINS +100 Tie-Breaker Points!`;
+      renderScoreStrip();
+      renderTieChips();
+    }
+
+    // --- LUCKY WHEEL LOGIC ---
+    function drawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 10;
+      const sliceAngle = (Math.PI * 2) / WHEEL_SLICES.length;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      WHEEL_SLICES.forEach((s, i) => {
+        const start = wheelAngle + i * sliceAngle;
+        const end = start + sliceAngle;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = s.color;
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Label
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px Fredoka, sans-serif';
+        ctx.fillText(s.label, r - 18, 7);
+        ctx.restore();
+      });
+
+      // Center Star Hub
+      ctx.beginPath();
+      ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.fillStyle = '#ff477e';
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('⭐', cx, cy + 2);
+    }
+
+    function spinLuckyWheel() {
+      if (wheelSpinning) return;
+      wheelSpinning = true;
+      document.getElementById('btnSpinWheel').disabled = true;
+      document.getElementById('wheelResultText').classList.add('hidden');
+
+      let velocity = 0.34 + Math.random() * 0.16;
+      const friction = 0.985;
+      let lastSlice = -1;
+
+      function step() {
+        wheelAngle += velocity;
+        velocity *= friction;
+        drawWheel();
+
+        const norm = (((-Math.PI / 2 - wheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const curSlice = Math.floor(norm / ((Math.PI * 2) / WHEEL_SLICES.length));
+        if (curSlice !== lastSlice) {
+          SFX.tick();
+          lastSlice = curSlice;
+        }
+
+        if (velocity > 0.003) {
+          requestAnimationFrame(step);
+        } else {
+          wheelSpinning = false;
+          document.getElementById('btnSpinWheel').disabled = false;
+          const prize = WHEEL_SLICES[curSlice];
+          const activeTeam = teams.find(t => t.id === tieSelectedIds[wheelTurnIndex % tieSelectedIds.length]) || teams[0];
+          activeTeam.score += prize.pts;
+          SFX.fanfare();
+          launchConfetti(85);
+          const res = document.getElementById('wheelResultText');
+          res.textContent = `🎉 ${activeTeam.avatar} ${activeTeam.name} spun ${prize.label} (+${prize.pts} pts)!`;
+          res.classList.remove('hidden');
+          wheelTurnIndex++;
+          renderScoreStrip();
+          renderTieChips();
+          updateTieGameLabels();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    // --- MYSTERY GIFT BOXES LOGIC ---
+    let mysteryPrizes = [];
+    function resetMysteryGifts() {
+      SFX.pop();
+      mysteryPrizes = shuffleArray([
+        { label: '+300 SANTA GOLD! 🎅', pts: 300 },
+        { label: '+200 STAR BURST! ⭐', pts: 200 },
+        { label: '+150 CANDY CANE! 🍬', pts: 150 },
+        { label: '+100 SNOWBALL! ⛄', pts: 100 },
+        { label: '+75 CUPCAKE! 🧁', pts: 75 },
+        { label: '+25 COZY SOCKS! 🧦', pts: 25 }
+      ]);
+      const colors = ['from-pink-400 to-rose-500', 'from-emerald-400 to-teal-500', 'from-amber-400 to-orange-400', 'from-purple-400 to-fuchsia-500', 'from-sky-400 to-cyan-500', 'from-rose-400 to-pink-500'];
+      const grid = document.getElementById('mysteryGiftsGrid');
+      grid.innerHTML = mysteryPrizes.map((p, idx) => `
+        <button id="giftBox-${idx}" onclick="openMysteryGift(${idx})" class="gift-box rounded-3xl p-6 border-4 border-white shadow-lg bg-gradient-to-br ${colors[idx]} text-white flex flex-col items-center justify-center min-h-[150px]">
+          <span class="text-6xl mb-2">🎁</span>
+          <span class="font-display font-bold text-lg">Gift #${idx + 1}</span>
+        </button>
+      `).join('');
+      updateTieGameLabels();
+    }
+
+    function openMysteryGift(idx) {
+      const box = document.getElementById(`giftBox-${idx}`);
+      if (!box || box.classList.contains('opened')) return;
+      box.classList.add('opened');
+      const prize = mysteryPrizes[idx];
+      const activeTeam = teams.find(t => t.id === tieSelectedIds[giftTurnIndex % tieSelectedIds.length]) || teams[0];
+      activeTeam.score += prize.pts;
+
+      SFX.fanfare();
+      launchConfetti(70);
+      box.className = 'gift-box opened rounded-3xl p-5 border-4 border-amber-300 shadow-inner bg-white text-purple-950 flex flex-col items-center justify-center min-h-[150px]';
+      box.innerHTML = `
+        <span class="text-3xl mb-1">${activeTeam.avatar}</span>
+        <span class="font-display font-bold text-base text-pink-600">${escapeHtml(activeTeam.name)}</span>
+        <span class="font-display font-bold text-lg text-emerald-600 mt-1">${prize.label}</span>
+      `;
+      giftTurnIndex++;
+      renderScoreStrip();
+      renderTieChips();
+      updateTieGameLabels();
+    }
+
+    /* =========================================================================
+       11. GRAND FINALE PODIUM
+       ========================================================================= */
+    function showPodium() {
+      SFX.jingle();
+      launchConfetti(140);
+      const sorted = [...teams].sort((a, b) => b.score - a.score);
+      const top3 = [sorted[1], sorted[0], sorted[2]].filter(Boolean); // 2nd, 1st, 3rd visual order
+
+      const heights = ['h-40', 'h-56', 'h-32'];
+      const crowns = ['🥈 2nd Place', '👑 1st Place', '🥉 3rd Place'];
+      const bgs = [
+        'from-slate-200 to-slate-300 text-slate-800',
+        'from-amber-300 via-yellow-300 to-amber-400 text-amber-950',
+        'from-orange-200 to-amber-300 text-amber-900'
+      ];
+
+      const stage = document.getElementById('podiumStage');
+      stage.innerHTML = top3.map((t, i) => {
+        const visualIdx = top3.length === 2 ? (i === 0 ? 1 : 0) : i;
+        return `
+          <div class="flex flex-col items-center w-full md:w-64">
+            <div class="text-5xl mb-2 animate-float">${t.avatar}</div>
+            <div class="font-display font-bold text-xl text-pink-600 text-center">${escapeHtml(t.name)}</div>
+            ${t.captain ? `<div class="text-xs font-bold text-purple-700 mb-2">👑 ${escapeHtml(t.captain)}</div>` : '<div class="mb-2"></div>'}
+            <div class="w-full ${heights[visualIdx]} rounded-t-3xl border-4 border-white shadow-xl bg-gradient-to-b ${bgs[visualIdx]} flex flex-col items-center justify-center p-4">
+              <div class="font-display font-bold text-lg">${crowns[visualIdx]}</div>
+              <div class="font-display font-bold text-3xl mt-1">${t.score} pts</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Special Kindy Celebration
+      const kindyTeams = teams.filter(t => t.isKindy);
+      const kBox = document.getElementById('kindyFinaleBox');
+      if (kindyTeams.length > 0) {
+        kBox.classList.remove('hidden');
+        document.getElementById('kindyFinaleList').innerHTML = kindyTeams.map(k => `
+          <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl px-4 py-2 font-display font-bold text-pink-600 flex items-center gap-2">
+            <span class="text-2xl">${k.avatar}</span>
+            <span>${escapeHtml(k.name)}</span>
+            <span class="bg-amber-300 text-amber-950 text-xs px-2.5 py-0.5 rounded-full">${k.score} pts</span>
+          </div>
+        `).join('');
+      } else {
+        kBox.classList.add('hidden');
+      }
+
+      // Full List
+      document.getElementById('podiumFullList').innerHTML = sorted.map((t, idx) => `
+        <div class="bg-white rounded-2xl px-4 py-2.5 border border-pink-200 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="font-display font-bold text-pink-500 w-7">#${idx + 1}</span>
+            <span class="text-2xl">${t.avatar}</span>
+            <span class="font-display font-bold text-purple-950">${escapeHtml(t.name)}</span>
+          </div>
+          <span class="font-display font-bold text-lg text-emerald-600">${t.score} pts</span>
+        </div>
+      `).join('');
+
+      showView('viewPodium');
+    }
+
+    /* =========================================================================
+       12. BOOTSTRAP ON WINDOW LOAD
+       ========================================================================= */
+    window.onload = function () {
+      initFairyLights();
+      resizeCanvases();
+      window.addEventListener('resize', resizeCanvases);
+      initSnow();
+      animateSnow();
+      animateConfetti();
+      initDefaultTeams();
+    };
+  </script>
+</body>
+</html>
